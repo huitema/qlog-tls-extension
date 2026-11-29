@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T00:25:23.758852+00:00",
+  "timestamp": "2026-11-29T00:28:09.211099+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -67,7 +67,7 @@
       "labels": [],
       "body": "The first requirement for this TLS draft is to define the scope. My preference would be to look at the TLS API used by QUIC, and list the events that we want to log. we know about 2 of them, SNI selection and ALPN selection, but there are probably more. Things like sucess/failure, HRR, 0RTT negotiated or not, ECH.\n\nAlso, probably, some logging of the TLS tickets.",
       "createdAt": "2026-11-19T01:08:12Z",
-      "updatedAt": "2026-11-25T01:57:40Z",
+      "updatedAt": "2026-11-26T09:29:46Z",
       "closedAt": null,
       "comments": [
         {
@@ -111,6 +111,13 @@
           "body": "Purposely starting a connection with the wrong ALPN.\n\nOn the server's qlog, we see the incoming request:\n~~~\n[182, 0, \"transport\", \"parameters_set\", {\n    \"owner\": \"remote\",\n    \"sni\": \"test.privateoctopus.com\",\n    \"proposed_alpn\": [\"bad_alpn\"]}],\n~~~\n\nWe also see that the alpn is wrong, but don't have a structured error message for that. Instead, we have informal traces:\n~~~\n[184, 0, \"info\", \"message\", { \"message\": \"Client Hello call back returns 120 (0x78)\"}],\n[186, 0, \"info\", \"message\", { \"message\": \"Picotls returns error: 120 (0x78)\"}],\n[187, 0, \"info\", \"message\", { \"message\": \"Protocol error 0x178, frame 0, reason: ?\"}],\n~~~\n\nQUIC Error 0x178 is TLS alert 120 (0x78): no_application_protocol. We may want to log TLS alerts in either a \"TLSSessionRefused\" event or a TLSAlert event.\n\nThe client UI similarly says:\n~~~\nThe connection is closed!\nConnection ends with remote error 0x178 (wrong alpn).\n~~~\n\nBut then, the connection error is also logged at the QUIC level, and it could log the TLS error code explicitly.\n",
           "createdAt": "2026-11-25T01:57:40Z",
           "updatedAt": "2026-11-25T01:57:40Z"
+        },
+        {
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "body": "https://github.com/huitema/qlog-tls-extension/issues/1#issuecomment-7058699400\n\n> We do qlog to get a structured log of a networking application.\n\nI think \"application\" here means anything that site on top of TLS, i.e. QUIC, H2, QMUX. If that is correct then I agree that is the correct abstraction for the RFC scope.\n\n> logging the \"interface\" interactions between the H3 or QUIC and TLS 1.3.\n\nYes so you have already listed a bunch of the fields from the interface (SNI, ALPN, alerts...) and yes that makes sense for the RFC scope.\n\n> But the application does not usually have access to the internals of the TLS implementation\n\nSome implementations like [s2n-quic](https://github.com/aws/s2n-quic/blob/main/quic/s2n-quic-core/events/connection.rs#L24-L33) expose TLS internal state. I think this kind of details (e.g. PQ was used) is extremely valuable to a production system.\n\nWhat are your thoughts on making some of these optional? I can see that being a slippery slope, because what do you include vs omit? So I am kind of convincing myself that we should not include these TLS internal details but individual implementations should be free to include whatever they want.",
+          "createdAt": "2026-11-26T09:29:46Z",
+          "updatedAt": "2026-11-26T09:29:46Z"
         }
       ]
     }
