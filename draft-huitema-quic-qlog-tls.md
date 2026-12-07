@@ -26,6 +26,9 @@ author:
     fullname: Christian Huitema
     organization: Private Octopus Inc.
     email: huitema@huitema.net
+ -
+    fullname: Apoorv Kothari
+    email: apoorv@toidiu.com
 
 normative:
 
