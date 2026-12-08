@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-29T00:28:09.211099+00:00",
+  "timestamp": "2026-12-08T00:25:08.098000+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -199,6 +199,48 @@
       },
       "comments": [],
       "reviews": []
+    },
+    {
+      "number": 4,
+      "id": "PR_kwDOVzih588AAAABUuAnxg",
+      "title": "chore: add Apoorv Kothari as author.",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/4",
+      "state": "MERGED",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-12-07T05:29:40Z",
+      "updatedAt": "2026-12-07T05:36:17Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "288b9b8a207af4184bb1dcd375949282bbd58f51",
+      "headRepository": "huitema/qlog-tls-extension",
+      "headRefName": "ak-author",
+      "headRefOid": "473b089ed7614763b3059759ad546931128e2f0c",
+      "closedAt": "2026-12-07T05:36:16Z",
+      "mergedAt": "2026-12-07T05:36:16Z",
+      "mergedBy": "huitema",
+      "mergeCommit": {
+        "oid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABcoJytw",
+          "commit": {
+            "abbreviatedOid": "473b089"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-07T05:35:13Z",
+          "updatedAt": "2026-12-07T05:35:13Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
