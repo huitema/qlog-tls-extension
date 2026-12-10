@@ -56,7 +56,7 @@ relevant events and proposes logging extensions.
 This document defines a qlog event schema (Section 8 of
 {{I-D.ietf-quic-qlog-main-schema}})
 containing concrete events for the TLS events impacting
-QUIC connections {{RFC9000}}. QUIC use TLS 1.3 ({{RFC9846}}) as defined in {{RFC9001}}.
+QUIC connections {{RFC9000}}. QUIC uses TLS 1.3 ({{RFC9846}}) as defined in {{RFC9001}}.
 In addition to session establishment and key negotiation, QUIC connections
 use elements like Service Name Identification (SNI) or Application
 Layer Protocol Name (ALPN) that are obtained through the TLS exchange.
@@ -103,6 +103,7 @@ this specification.
 
 | Name value                            | Importance |  Definition |
 |:--------------------------------------|:-----------| :------------|
+| tls:initiated                | Core       | {{tls-initiated}} |
 | tls:alpn_information         | Core       | {{tls-alpninformation}} |
 {: #tls-events title="TLS Events"}
 
@@ -112,7 +113,8 @@ per-event extension points via the `$$` CDDL "group socket" syntax, as also
 described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 
 ~~~ cddl
-TTLSEventData = TLSALPNInformation
+TLSEventData = TLSInitiated /
+               TLSALPNInformation
 
 $ProtocolEventData /= TLSEventData
 ~~~
@@ -126,6 +128,39 @@ Security, and Recovery are purely for readability.
 # TLS Events {#tls-ev}
 
 TODO: fill in other events besides ALPN
+
+## initiated {#tls-initiated}
+
+The `initiated` qlog event logs a new TLS connection attempt. The Client logs it when sending a ClientHello and the Server logs it when receiving a ClientHello. The event has Core importance level.
+
+A Client starts a new TLS connection by sending a ClientHello to the Server. The ClientHello contains the Client's preferences, which are used to negotiate the secure TLS connection. `supported_versions` is the list of TLS versions a Client is willing to negotiate. In TLS 1.2, this is a single value that comes from the `client_version` field and indicates the highest TLS version the client is willing to support. In TLS 1.3, the value is sent in the `supported_versions` extension. Both the Client and Server application SHOULD emit the `initiated` event and MUST include the `supported_versions` field.
+
+The Application-Layer Protocol Negotiation (ALPN) extension {{?RFC7301}} indicates the application protocols (e.g. h2, h3, moq) that the client is willing to use. A Server that wants to serve multiple hostnames on the same address and port can use the Server Name Indication (SNI) extension ({{Section 3 of ?RFC6066}}) to distinguish between the different hosts (e.g. blog.example.com, app.example.com, example.com). The ALPN and SNI are optional fields in TLS. The Application MAY emit the `alpn` and `sni` fields.
+
+In TLS 1.3, a Server that wants to negotiate different security parameters (e.g. `key_share`) can send the Client a HelloRetryRequest (HRR) message. An HRR adds one round trip to connection establishment and requires the Client to re-send the ClientHello with different security parameters. In this case the Application SHOULD emit a second `initiated` event and the Application MAY emit the `hrr_reply` field to indicate that the ClientHello was in response to an HRR. The difference between the `time` fields of the first and second `initiated` events measures the delay the HRR adds.
+
+~~~ cddl
+TLSInitiated = {
+    ; https://datatracker.ietf.org/doc/html/rfc9846#name-mandatory-to-implement-exte
+    ; https://datatracker.ietf.org/doc/html/rfc9846#supported-versions
+    supported_versions: [+ TLSVersion]
+
+    ; https://datatracker.ietf.org/doc/html/rfc7301
+    ? alpn: [* ALPNIdentifier]
+
+    ; https://datatracker.ietf.org/doc/html/rfc6066#section-3
+    ? sni: text
+
+    ? hrr_reply: bool
+
+    * $$tls-initiated-extension
+}
+
+; Two-byte TLS version code, e.g. "0303" (TLS 1.2) or "0304" (TLS 1.3).
+; Any value is allowed so GREASE values (RFC 8701) can be logged.
+TLSVersion = hexstring
+~~~
+{: #tls-initiated-def title="TLSInitiated definition"}
 
 ## alpn_information {#tls-alpninformation}
 
