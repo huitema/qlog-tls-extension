@@ -104,6 +104,7 @@ this specification.
 | Name value                            | Importance |  Definition |
 |:--------------------------------------|:-----------| :------------|
 | tls:initiated                | Core       | {{tls-initiated}} |
+| tls:accepted                 | Core       | {{tls-accepted}} |
 | tls:alpn_information         | Core       | {{tls-alpninformation}} |
 {: #tls-events title="TLS Events"}
 
@@ -114,6 +115,7 @@ described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 
 ~~~ cddl
 TLSEventData = TLSInitiated /
+               TLSAccepted /
                TLSALPNInformation
 
 $ProtocolEventData /= TLSEventData
@@ -161,6 +163,25 @@ TLSInitiated = {
 TLSVersion = hexstring
 ~~~
 {: #tls-initiated-def title="TLSInitiated definition"}
+
+## accepted {#tls-accepted}
+
+The `accepted` qlog event indicates that an endpoint has completed the handshake from its perspective and sent the TLS Finish message. At this point the endpoint should have negotiated the security parameters for the connection and established keys for sending Application data. The Client logs this event when sending its ClientFinish and the Server logs it sending its ServerFinish. The event has Core importance level and the Application must log this event.
+
+The `alpn` and `sni` fields represent the chosen value negotiated in the TLS Handshake. The Application SHOULD emit these fields.
+
+~~~ cddl
+TLSAccepted = {
+    ; https://datatracker.ietf.org/doc/html/rfc7301
+    ? alpn: [* ALPNIdentifier]
+
+    ; https://datatracker.ietf.org/doc/html/rfc6066#section-3
+    ? sni: text
+
+    * $$tls-accepted-extension
+}
+~~~
+{: #tls-accepted-def title="TLSAccepted definition"}
 
 ## alpn_information {#tls-alpninformation}
 
