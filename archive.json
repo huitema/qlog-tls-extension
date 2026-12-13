@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T00:27:55.881003+00:00",
+  "timestamp": "2026-12-13T00:31:48.078017+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -241,6 +241,139 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 5,
+      "id": "PR_kwDOVzih588AAAABVsPb7g",
+      "title": "event: Add the initiated event.",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/5",
+      "state": "OPEN",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Add the `initiated` event which maps to the TLS ClientHello.",
+      "createdAt": "2026-12-10T08:36:43Z",
+      "updatedAt": "2026-12-12T23:42:06Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
+      "headRepository": "toidiu/qlog-tls-extension",
+      "headRefName": "ak-eventInitiated",
+      "headRefOid": "cc10b75af5461aabaf73aa69fd1555ab0e6bad97",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABeALG8g",
+          "commit": {
+            "abbreviatedOid": "c5fd2e7"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-11T23:36:23Z",
+          "updatedAt": "2026-12-11T23:36:23Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "My mental model for `Initiated` is an event tied to ClientHello. `Accepted` then would be emitted when the handshake completes.\r\n\r\nThat means that having SNI and ALPN would make it obvious which ones the client offered and which ones the server selected and was chosen. If that sounds right then we would remove the separate ALPN event below.",
+              "createdAt": "2026-12-11T23:36:23Z",
+              "updatedAt": "2026-12-12T21:51:07Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABeHZXZg",
+          "commit": {
+            "abbreviatedOid": "c5fd2e7"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-12T22:43:07Z",
+          "updatedAt": "2026-12-12T22:43:07Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "However, binding the fields to the event restricts implementations so thinking a separate TlsHadnshakeParams event might be more flexible.",
+              "createdAt": "2026-12-12T22:43:07Z",
+              "updatedAt": "2026-12-12T22:43:08Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABeHo74w",
+          "commit": {
+            "abbreviatedOid": "cc10b75"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-12T23:39:53Z",
+          "updatedAt": "2026-12-12T23:39:53Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "Should alpn be proposed_alpns?",
+              "createdAt": "2026-12-12T23:39:53Z",
+              "updatedAt": "2026-12-12T23:39:53Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABeHpzew",
+          "commit": {
+            "abbreviatedOid": "cc10b75"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-12T23:42:06Z",
+          "updatedAt": "2026-12-12T23:42:06Z",
+          "comments": [
+            {
+              "originalPosition": 52,
+              "body": "Should events like initiated or accepted have an initiator parameter, stating whether they are happening at the client or server?",
+              "createdAt": "2026-12-12T23:42:06Z",
+              "updatedAt": "2026-12-12T23:42:06Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "id": "PR_kwDOVzih588AAAABWZUdiA",
+      "title": " event: Add the accepted event.",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/6",
+      "state": "OPEN",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Add the `accepted` event which maps to sending the TLS Handshake Finish messages.\r\n\r\n**NOTE**\r\nReview the `initiated` event https://github.com/huitema/qlog-tls-extension/pull/5 first since decision there will influence how we structure this event.\r\n",
+      "createdAt": "2026-12-12T22:39:46Z",
+      "updatedAt": "2026-12-12T22:45:10Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
+      "headRepository": "toidiu/qlog-tls-extension",
+      "headRefName": "ak-eventAccepted",
+      "headRefOid": "102db1b372bd54a64443cedaae28f12d7bc35ead",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
