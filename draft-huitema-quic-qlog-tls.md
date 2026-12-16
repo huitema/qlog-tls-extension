@@ -103,6 +103,7 @@ this specification.
 
 | Name value                            | Importance |  Definition |
 |:--------------------------------------|:-----------| :------------|
+| tls:resumption               | Base       | {{tls-resumption}} |
 | tls:alpn_information         | Core       | {{tls-alpninformation}} |
 {: #tls-events title="TLS Events"}
 
@@ -112,7 +113,7 @@ per-event extension points via the `$$` CDDL "group socket" syntax, as also
 described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 
 ~~~ cddl
-TTLSEventData = TLSALPNInformation
+TLSEventData = TLSALPNInformation / TLSResumption
 
 $ProtocolEventData /= TLSEventData
 ~~~
@@ -126,6 +127,58 @@ Security, and Recovery are purely for readability.
 # TLS Events {#tls-ev}
 
 TODO: fill in other events besides ALPN
+
+## resumption {#tls-resumption}
+
+TLS is a collection of 3 sub-protocols: Handshake, Record, and Alert. The goal of the Handshake protocol is to establish encryption keys so that the Record protocol can send and receive encrypted data. Therefore, from the perspective of the Application, the Handshake is pure overhead. TLS 1.2 takes a minimum of 2-RTTs to complete the Handshake, while a TLS 1.3 handshake can complete in 1-RTT.
+
+Session Resumption is a performance optimization which allows secrets and trust established in a previous connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers to save 1-RTT for TLS 1.2 and expensive CPU costs. The `resumption` event has Base importance level and Applications SHOULD emit it.
+
+Session Resumption is an optional TLS feature and Applications SHOULD emit the `resumption_status` field to indicate if a session-ticket was offered by the Client and if resumption was successful. Applications SHOULD emit the `failure_reason` to communicate why a ticket was rejected.
+
+Each session-ticket carries a lifetime for which it is valid. Since expired session-tickets can be a reason for a rejected resumption, the `ticket_ttl` field captures the time left on a session-ticket in seconds. A positive number indicates that the ticket is still valid while a negative number indicates how long ago the ticket expired. Endpoints omit the field when they cannot read the ticket. Applications SHOULD emit the `ticket_ttl` field.
+
+0-RTT is an optimization in TLS 1.3 that allows Clients to request data before completing the Handshake. A Server typically opts-in to 0-RTT support by issuing 0-RTT enabled session-tickets to the Client. A Client can then present the ticket along with an early-data request during its very first payload. A Server can then respond to the early-data request immediately, thus achieving a 0-RTT delay in data transfer. A Server can also change its mind and reject the 0-RTT request. Applications SHOULD emit the `zero_rtt_status` field to indicate the status of 0-RTT.
+
+~~~ cddl
+TLSResumption = {
+    ?resumption_status: ResumptionStatus
+
+    // The reason for the `rejected` status. Free text covers
+    // reasons not listed in ResumptionFailureReason.
+    ?failure_reason: ResumptionFailureReason / text
+
+    // Seconds until the ticket expires, as computed by the logging endpoint.
+    // A negative number means the ticket expired that many seconds ago.
+    ?ticket_ttl: int
+
+    // session-ticket supports 0-rtt/early resumption
+    ?zero_rtt_status: ZeroRttStatus
+
+    * $$tls-resumption-extension
+}
+
+// not_offered: Client did NOT offer a session-ticket
+// resumed: Client offered a session-ticket and session was resumed
+// rejected: Client offered a session-ticket and session was NOT resumed
+ResumptionStatus = "not_offered" / "resumed" / "rejected"
+
+// expired: the ticket lifetime had elapsed
+// unknown_ticket: the server could not decrypt or find the ticket
+// cipher_mismatch: the ticket cipher suite was not offered or not acceptable
+// alpn_mismatch: the ALPN differs from the original connection
+// sni_mismatch: the server name differs from the original connection
+// policy: the server declined resumption for a local reason
+ResumptionFailureReason = "expired" / "unknown_ticket" / "cipher_mismatch" /
+    "alpn_mismatch" / "sni_mismatch" / "policy"
+
+// not_supported: session-ticket does NOT allow early data
+// not_offered: session-ticket allows early data but Client sent none
+// accepted: Client sent early data and Server accepted it
+// rejected: Client sent early data and Server rejected it
+ZeroRttStatus = "not_supported" / "not_offered" / "accepted" / "rejected"
+~~~
+{: #tls-resumption-def title="TLSResumption definition"}
 
 ## alpn_information {#tls-alpninformation}
 
