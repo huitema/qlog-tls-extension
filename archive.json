@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T00:31:48.078017+00:00",
+  "timestamp": "2026-12-17T00:21:31.374638+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -254,7 +254,7 @@
       "labels": [],
       "body": "Add the `initiated` event which maps to the TLS ClientHello.",
       "createdAt": "2026-12-10T08:36:43Z",
-      "updatedAt": "2026-12-12T23:42:06Z",
+      "updatedAt": "2026-12-16T06:07:00Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
@@ -346,6 +346,46 @@
               "updatedAt": "2026-12-12T23:42:06Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABe2xzSQ",
+          "commit": {
+            "abbreviatedOid": "cc10b75"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-16T06:00:30Z",
+          "updatedAt": "2026-12-16T06:00:30Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "Initiated should be in response to CH so its implied.\r\n\r\nI think the deciding factor depends on if we care about verbosity or clarity.",
+              "createdAt": "2026-12-16T06:00:30Z",
+              "updatedAt": "2026-12-16T06:00:30Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABe21gwg",
+          "commit": {
+            "abbreviatedOid": "cc10b75"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-16T06:06:59Z",
+          "updatedAt": "2026-12-16T06:07:00Z",
+          "comments": [
+            {
+              "originalPosition": 52,
+              "body": "Yea good question. It can be kinda annoying to figure out who emitted the log but I think that is prob more general to all of logging (e.g. packet sent). In production its usually obvious which logs you are looking at (server or client). Where I want the source is when I am debugging some behavior locally and running both the client and server.\r\n\r\nI would love it if this was supported at the base qlog level but I'll defer this to someone who has a stronger opinion/someone who has thought about it more.\r\n\r\nIf wanted, something like `source` could work.",
+              "createdAt": "2026-12-16T06:06:59Z",
+              "updatedAt": "2026-12-16T06:07:00Z"
+            }
+          ]
         }
       ]
     },
@@ -368,6 +408,32 @@
       "headRepository": "toidiu/qlog-tls-extension",
       "headRefName": "ak-eventAccepted",
       "headRefOid": "102db1b372bd54a64443cedaae28f12d7bc35ead",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 7,
+      "id": "PR_kwDOVzih588AAAABXVimvg",
+      "title": "event: Add a resumption event that covers session resumption and 0-rtt.",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/7",
+      "state": "OPEN",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "This adds an event for resumption and 0-rtt.",
+      "createdAt": "2026-12-16T08:39:31Z",
+      "updatedAt": "2026-12-16T08:39:32Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
+      "headRepository": "toidiu/qlog-tls-extension",
+      "headRefName": "ak-eventResumption",
+      "headRefOid": "5b4e8822b78df2beae2befa04a3884378b83bf46",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
