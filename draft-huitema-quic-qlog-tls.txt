@@ -5,7 +5,7 @@
 QUIC                                                          C. Huitema
 Internet-Draft                                      Private Octopus Inc.
 Intended status: Informational                                A. Kothari
-Expires: 10 June 2027                                    7 December 2026
+Expires: 23 June 2027                                   20 December 2026
 
 
                      QLOG extension for TLS events
@@ -48,7 +48,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 10 June 2027.
+   This Internet-Draft will expire on 23 June 2027.
 
 Copyright Notice
 
@@ -72,7 +72,8 @@ Table of Contents
      3.1.  Draft Event Schema Identification
    4.  QUIC Event Overview
    5.  TLS Events
-     5.1.  alpn_information
+     5.1.  initiated
+     5.2.  alpn_information
    6.  TLS Data Type Definitions
    7.  Security Considerations
    8.  IANA Considerations
@@ -86,7 +87,7 @@ Table of Contents
 
    This document defines a qlog event schema (Section 8 of
    [I-D.ietf-quic-qlog-main-schema]) containing concrete events for the
-   TLS events impacting QUIC connections [RFC9000].  QUIC use TLS 1.3
+   TLS events impacting QUIC connections [RFC9000].  QUIC uses TLS 1.3
    ([RFC9846]) as defined in [RFC9001].  In addition to session
    establishment and key negotiation, QUIC connections use elements like
    Service Name Identification (SNI) or Application Layer Protocol Name
@@ -138,7 +139,9 @@ Table of Contents
             +======================+============+=============+
             | Name value           | Importance | Definition  |
             +======================+============+=============+
-            | tls:alpn_information | Core       | Section 5.1 |
+            | tls:initiated        | Core       | Section 5.1 |
+            +----------------------+------------+-------------+
+            | tls:alpn_information | Core       | Section 5.2 |
             +----------------------+------------+-------------+
 
                             Table 1: TLS Events
@@ -149,7 +152,8 @@ Table of Contents
    points via the $$ CDDL "group socket" syntax, as also described in
    Section 8.2 of [I-D.ietf-quic-qlog-main-schema].
 
-   TTLSEventData = TLSALPNInformation
+   TLSEventData = TLSInitiated /
+                  TLSALPNInformation
 
    $ProtocolEventData /= TLSEventData
 
@@ -164,7 +168,64 @@ Table of Contents
 
    TODO: fill in other events besides ALPN
 
-5.1.  alpn_information
+5.1.  initiated
+
+   The initiated qlog event logs a new TLS connection attempt.  The
+   Client logs it when sending a ClientHello and the Server logs it when
+   receiving a ClientHello.  The event has Core importance level.
+
+   A Client starts a new TLS connection by sending a ClientHello to the
+   Server.  The ClientHello contains the Client's preferences, which are
+   used to negotiate the secure TLS connection. supported_versions is
+   the list of TLS versions a Client is willing to negotiate.  In TLS
+   1.2, this is a single value that comes from the client_version field
+   and indicates the highest TLS version the client is willing to
+   support.  In TLS 1.3, the value is sent in the supported_versions
+   extension.  Both the Client and Server application MUST emit the
+   initiated event and SHOULD include the supported_versions field.
+
+   The Application-Layer Protocol Negotiation (ALPN) extension [RFC7301]
+   indicates the application protocols (e.g. h2, h3, moq) that the
+   client is willing to use.  A Server that wants to serve multiple
+   hostnames on the same address and port can use the Server Name
+   Indication (SNI) extension (Section 3 of [RFC6066]) to distinguish
+   between the different hosts (e.g. blog.example.com, app.example.com,
+   example.com).  The ALPN and SNI are optional fields in TLS.  The
+   Application MAY emit the proposed_alpns and proposed_sni fields.
+
+   In TLS 1.3, a Server that wants to negotiate different security
+   parameters (e.g. key_share) can send the Client a HelloRetryRequest
+   (HRR) message.  An HRR adds one round trip to connection
+   establishment and requires the Client to re-send the ClientHello with
+   different security parameters.  In this case the Application SHOULD
+   emit a second initiated event and the Application MAY emit the
+   hrr_reply field to indicate that the ClientHello was in response to
+   an HRR.  The difference between the first and second initiated event
+   can be used to measure the extra delay caused by HRR.
+
+   TLSInitiated = {
+       ; https://datatracker.ietf.org/doc/html/rfc9846#name-mandatory-to-implement-exte
+       ; https://datatracker.ietf.org/doc/html/rfc9846#supported-versions
+       ? supported_versions: [+ TLSVersion]
+
+       ; https://datatracker.ietf.org/doc/html/rfc7301
+       ? proposed_alpns: [* ALPNIdentifier]
+
+       ; https://datatracker.ietf.org/doc/html/rfc6066#section-3
+       ? proposed_sni: text
+
+       ? hrr_reply: bool
+
+       * $$tls-initiated-extension
+   }
+
+   ; Two-byte TLS version code, e.g. "0303" (TLS 1.2) or "0304" (TLS 1.3).
+   ; Any value is allowed so GREASE values (RFC 8701) can be logged.
+   TLSVersion = hexstring
+
+                     Figure 2: TLSInitiated definition
+
+5.2.  alpn_information
 
    The alpn_information event supports Application-Layer Protocol
    Negotiation (ALPN) over the QUIC transport; see [RFC7301] and
@@ -193,7 +254,7 @@ Table of Contents
      ? string_value: text
    }
 
-                  Figure 2: TLSALPNInformation definition
+                  Figure 3: TLSALPNInformation definition
 
    A client usually logs this event twice: first with client_alpns when
    it offers its list, then with chosen_alpn when it learns the server's
@@ -232,9 +293,9 @@ Table of Contents
               Marx, R., Niccolini, L., Seemann, M., and L. Pardue,
               "qlog: Structured Logging for Network Protocols", Work in
               Progress, Internet-Draft, draft-ietf-quic-qlog-main-
-              schema-15, 2 November 2026,
+              schema-16, 14 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-quic-
-              qlog-main-schema-15>.
+              qlog-main-schema-16>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
@@ -259,6 +320,11 @@ Table of Contents
               <https://www.rfc-editor.org/rfc/rfc9846>.
 
 9.2.  Informative References
+
+   [RFC6066]  Eastlake 3rd, D., "Transport Layer Security (TLS)
+              Extensions: Extension Definitions", RFC 6066,
+              DOI 10.17487/RFC6066, January 2011,
+              <https://www.rfc-editor.org/rfc/rfc6066>.
 
    [RFC7301]  Friedl, S., Popov, A., Langley, A., and E. Stephan,
               "Transport Layer Security (TLS) Application-Layer Protocol
