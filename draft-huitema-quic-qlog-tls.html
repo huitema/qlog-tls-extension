@@ -1182,6 +1182,9 @@ relevant events and proposes logging extensions.<a href="#section-abstract-1" cl
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
                 <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-alpn_information" class="internal xref">alpn_information</a></p>
 </li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-new-session-ticket" class="internal xref">New Session Ticket</a></p>
+</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
@@ -1457,6 +1460,48 @@ offers its list, then with <code>chosen_alpn</code> when it learns the server's 
 can instead log a single event with both fields once it learns the choice.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6">A server logs this event once, after it chooses, with <code>client_alpns</code>,
 <code>server_alpns</code>, and <code>chosen_alpn</code>.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="new-session-ticket">
+<section id="section-5.4">
+        <h3 id="name-new-session-ticket">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-new-session-ticket" class="section-name selfRef">New Session Ticket</a>
+        </h3>
+<p id="section-5.4-1">The 'session ticket' event <span class="bcp14">MAY</span> be logged when the endpoint sends
+or receives a "NewSessionTicket" message.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<p id="section-5.4-2">The event should log the "public" part of the ticket.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">Tickets include extensions. Endpoints should log the value of the
+EARLYDATAExtension if it is present.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<span id="name-tlsalpninformation-definitio"></span><div id="tls-session-ticket-def">
+<figure id="figure-5">
+          <div class="lang-cddl sourcecode" id="section-5.4-4.1">
+<pre>
+TLSSESSIONTICKETInformation = {
+    ? ticket_lifetime: uint32
+    ? ticket_age_add: uint32
+    ? ticket_nonce: hexstring
+    ? ticket: hexstring
+    ? max_early_data_size: uint32
+    ? extensions: [* SESSIONTICKETExtension ]
+
+    * $$tls-alpninformation-extension
+}
+
+SESSIONTICKETExtension = {
+  ? ExtensionType: hexstring
+  ? extension_data: hextsring
+}
+
+
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-tlsalpninformation-definitio" class="selfRef">TLSALPNInformation definition</a>
+          </figcaption></figure>
+</div>
+<p id="section-5.4-5">Discuss: do we really need to log the ticket content?<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">Discuss: should we add an indication of origin, e.g. distinguish "sent" and "receive"?<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+<p id="section-5.4-7">Discuss: how do we tie the new session ticket in one session log and the resumption ticket in a resumption event?<a href="#section-5.4-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
