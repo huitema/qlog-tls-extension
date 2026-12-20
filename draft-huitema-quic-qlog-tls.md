@@ -135,7 +135,7 @@ The `initiated` qlog event logs a new TLS connection attempt. The Client logs it
 
 A Client starts a new TLS connection by sending a ClientHello to the Server. The ClientHello contains the Client's preferences, which are used to negotiate the secure TLS connection. `supported_versions` is the list of TLS versions a Client is willing to negotiate. In TLS 1.2, this is a single value that comes from the `client_version` field and indicates the highest TLS version the client is willing to support. In TLS 1.3, the value is sent in the `supported_versions` extension. Both the Client and Server application MUST emit the `initiated` event and SHOULD include the `supported_versions` field.
 
-The Application-Layer Protocol Negotiation (ALPN) extension {{?RFC7301}} indicates the application protocols (e.g. h2, h3, moq) that the client is willing to use. A Server that wants to serve multiple hostnames on the same address and port can use the Server Name Indication (SNI) extension ({{Section 3 of ?RFC6066}}) to distinguish between the different hosts (e.g. blog.example.com, app.example.com, example.com). The ALPN and SNI are optional fields in TLS. The Application MAY emit the `alpn` and `sni` fields.
+The Application-Layer Protocol Negotiation (ALPN) extension {{?RFC7301}} indicates the application protocols (e.g. h2, h3, moq) that the client is willing to use. A Server that wants to serve multiple hostnames on the same address and port can use the Server Name Indication (SNI) extension ({{Section 3 of ?RFC6066}}) to distinguish between the different hosts (e.g. blog.example.com, app.example.com, example.com). The ALPN and SNI are optional fields in TLS. The Application MAY emit the `proposed_alpns` and `proposed_sni` fields.
 
 In TLS 1.3, a Server that wants to negotiate different security parameters (e.g. `key_share`) can send the Client a HelloRetryRequest (HRR) message. An HRR adds one round trip to connection establishment and requires the Client to re-send the ClientHello with different security parameters. In this case the Application SHOULD emit a second `initiated` event and the Application MAY emit the `hrr_reply` field to indicate that the ClientHello was in response to an HRR. The difference between the first and second `initiated` event can be used to measure the extra delay caused by HRR.
 
@@ -146,10 +146,10 @@ TLSInitiated = {
     ? supported_versions: [+ TLSVersion]
 
     ; https://datatracker.ietf.org/doc/html/rfc7301
-    ? alpn: [* ALPNIdentifier]
+    ? proposed_alpns: [* ALPNIdentifier]
 
     ; https://datatracker.ietf.org/doc/html/rfc6066#section-3
-    ? sni: text
+    ? proposed_sni: text
 
     ? hrr_reply: bool
 
