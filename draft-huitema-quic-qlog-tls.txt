@@ -73,7 +73,8 @@ Table of Contents
    4.  QUIC Event Overview
    5.  TLS Events
      5.1.  initiated
-     5.2.  alpn_information
+     5.2.  accepted
+     5.3.  alpn_information
    6.  TLS Data Type Definitions
    7.  Security Considerations
    8.  IANA Considerations
@@ -141,7 +142,9 @@ Table of Contents
             +======================+============+=============+
             | tls:initiated        | Core       | Section 5.1 |
             +----------------------+------------+-------------+
-            | tls:alpn_information | Core       | Section 5.2 |
+            | tls:accepted         | Core       | Section 5.2 |
+            +----------------------+------------+-------------+
+            | tls:alpn_information | Core       | Section 5.3 |
             +----------------------+------------+-------------+
 
                             Table 1: TLS Events
@@ -153,6 +156,7 @@ Table of Contents
    Section 8.2 of [I-D.ietf-quic-qlog-main-schema].
 
    TLSEventData = TLSInitiated /
+                  TLSAccepted /
                   TLSALPNInformation
 
    $ProtocolEventData /= TLSEventData
@@ -225,7 +229,33 @@ Table of Contents
 
                      Figure 2: TLSInitiated definition
 
-5.2.  alpn_information
+5.2.  accepted
+
+   The accepted qlog event indicates that an endpoint has completed the
+   handshake from its perspective and sent the TLS Finish message.  At
+   this point the endpoint should have negotiated the security
+   parameters for the connection and established keys for sending
+   Application data.  The Client logs this event when sending its
+   ClientFinish and the Server logs it sending its ServerFinish.  The
+   event has Core importance level and the Application must log this
+   event.
+
+   The alpn and sni fields represent the chosen value negotiated in the
+   TLS Handshake.  The Application SHOULD emit these fields.
+
+   TLSAccepted = {
+       ; https://datatracker.ietf.org/doc/html/rfc7301
+       ? alpn: [* ALPNIdentifier]
+
+       ; https://datatracker.ietf.org/doc/html/rfc6066#section-3
+       ? sni: text
+
+       * $$tls-accepted-extension
+   }
+
+                      Figure 3: TLSAccepted definition
+
+5.3.  alpn_information
 
    The alpn_information event supports Application-Layer Protocol
    Negotiation (ALPN) over the QUIC transport; see [RFC7301] and
@@ -254,7 +284,7 @@ Table of Contents
      ? string_value: text
    }
 
-                  Figure 3: TLSALPNInformation definition
+                  Figure 4: TLSALPNInformation definition
 
    A client usually logs this event twice: first with client_alpns when
    it offers its list, then with chosen_alpn when it learns the server's

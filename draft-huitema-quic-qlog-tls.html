@@ -1177,7 +1177,10 @@ relevant events and proposes logging extensions.<a href="#section-abstract-1" cl
                 <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-initiated" class="internal xref">initiated</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
-                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-alpn_information" class="internal xref">alpn_information</a></p>
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-accepted" class="internal xref">accepted</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-alpn_information" class="internal xref">alpn_information</a></p>
 </li>
             </ul>
 </li>
@@ -1298,10 +1301,17 @@ this specification.<a href="#section-4-2" class="pilcrow">¶</a></p>
 </td>
           </tr>
           <tr>
+            <td class="text-left" rowspan="1" colspan="1">tls:accepted</td>
+            <td class="text-left" rowspan="1" colspan="1">Core</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <a href="#tls-accepted" class="auto internal xref">Section 5.2</a>
+</td>
+          </tr>
+          <tr>
             <td class="text-left" rowspan="1" colspan="1">tls:alpn_information</td>
             <td class="text-left" rowspan="1" colspan="1">Core</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <a href="#tls-alpninformation" class="auto internal xref">Section 5.2</a>
+              <a href="#tls-alpninformation" class="auto internal xref">Section 5.3</a>
 </td>
           </tr>
         </tbody>
@@ -1316,6 +1326,7 @@ described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-qui
         <div class="lang-cddl sourcecode" id="section-4-5.1">
 <pre>
 TLSEventData = TLSInitiated /
+               TLSAccepted /
                TLSALPNInformation
 
 $ProtocolEventData /= TLSEventData
@@ -1376,24 +1387,52 @@ TLSVersion = hexstring
 </div>
 </section>
 </div>
-<div id="tls-alpninformation">
+<div id="tls-accepted">
 <section id="section-5.2">
-        <h3 id="name-alpn_information">
-<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-alpn_information" class="section-name selfRef">alpn_information</a>
+        <h3 id="name-accepted">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-accepted" class="section-name selfRef">accepted</a>
         </h3>
-<p id="section-5.2-1">The <code>alpn_information</code> event supports Application-Layer Protocol Negotiation
-(ALPN) over the QUIC transport; see <span>[<a href="#RFC7301" class="cite xref">RFC7301</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc9001#section-8.1" class="relref">Section 8.1</a> of [<a href="#RFC9001" class="cite xref">RFC9001</a>]</span>. It has Core importance level.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.2-2">QUIC endpoints are configured with a list of supported ALPN identifiers. During
+<p id="section-5.2-1">The <code>accepted</code> qlog event indicates that an endpoint has completed the handshake from its perspective and sent the TLS Finish message. At this point the endpoint should have negotiated the security parameters for the connection and established keys for sending Application data. The Client logs this event when sending its ClientFinish and the Server logs it sending its ServerFinish. The event has Core importance level and the Application must log this event.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">The <code>alpn</code> and <code>sni</code> fields represent the chosen value negotiated in the TLS Handshake. The Application <span class="bcp14">SHOULD</span> emit these fields.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
+<span id="name-tlsaccepted-definition"></span><div id="tls-accepted-def">
+<figure id="figure-3">
+          <div class="lang-cddl sourcecode" id="section-5.2-3.1">
+<pre>
+TLSAccepted = {
+    ; https://datatracker.ietf.org/doc/html/rfc7301
+    ? alpn: [* ALPNIdentifier]
+
+    ; https://datatracker.ietf.org/doc/html/rfc6066#section-3
+    ? sni: text
+
+    * $$tls-accepted-extension
+}
+</pre>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-tlsaccepted-definition" class="selfRef">TLSAccepted definition</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="tls-alpninformation">
+<section id="section-5.3">
+        <h3 id="name-alpn_information">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-alpn_information" class="section-name selfRef">alpn_information</a>
+        </h3>
+<p id="section-5.3-1">The <code>alpn_information</code> event supports Application-Layer Protocol Negotiation
+(ALPN) over the QUIC transport; see <span>[<a href="#RFC7301" class="cite xref">RFC7301</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc9001#section-8.1" class="relref">Section 8.1</a> of [<a href="#RFC9001" class="cite xref">RFC9001</a>]</span>. It has Core importance level.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">QUIC endpoints are configured with a list of supported ALPN identifiers. During
 the TLS handshake, the client sends its list, and the server chooses one
 identifier from both lists and sends it back. If no match is found, the
-connection is closed.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2-3">ALPN identifiers are byte sequences, which are often valid UTF-8. The
+connection is closed.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">ALPN identifiers are byte sequences, which are often valid UTF-8. The
 <code>ALPNIdentifier</code> type can hold either form: <code>byte_value</code> holds the raw bytes,
 and <code>string_value</code> holds the identifier as text. Implementations <span class="bcp14">SHOULD</span> log at
-least one form and <span class="bcp14">MAY</span> log both.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+least one form and <span class="bcp14">MAY</span> log both.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <span id="name-tlsalpninformation-definiti"></span><div id="tls-alpninformation-def">
-<figure id="figure-3">
-          <div class="lang-cddl sourcecode" id="section-5.2-4.1">
+<figure id="figure-4">
+          <div class="lang-cddl sourcecode" id="section-5.3-4.1">
 <pre>
 TLSALPNInformation = {
     ? server_alpns: [* ALPNIdentifier]
@@ -1409,15 +1448,15 @@ ALPNIdentifier = {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
 <a href="#name-tlsalpninformation-definiti" class="selfRef">TLSALPNInformation definition</a>
           </figcaption></figure>
 </div>
-<p id="section-5.2-5">A client usually logs this event twice: first with <code>client_alpns</code> when it
+<p id="section-5.3-5">A client usually logs this event twice: first with <code>client_alpns</code> when it
 offers its list, then with <code>chosen_alpn</code> when it learns the server's choice. It
-can instead log a single event with both fields once it learns the choice.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
-<p id="section-5.2-6">A server logs this event once, after it chooses, with <code>client_alpns</code>,
-<code>server_alpns</code>, and <code>chosen_alpn</code>.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
+can instead log a single event with both fields once it learns the choice.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+<p id="section-5.3-6">A server logs this event once, after it chooses, with <code>client_alpns</code>,
+<code>server_alpns</code>, and <code>chosen_alpn</code>.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
