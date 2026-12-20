@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T00:21:31.374638+00:00",
+  "timestamp": "2026-12-20T00:23:03.459478+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -254,7 +254,7 @@
       "labels": [],
       "body": "Add the `initiated` event which maps to the TLS ClientHello.",
       "createdAt": "2026-12-10T08:36:43Z",
-      "updatedAt": "2026-12-16T06:07:00Z",
+      "updatedAt": "2026-12-17T06:19:23Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
@@ -386,6 +386,46 @@
               "updatedAt": "2026-12-16T06:07:00Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABfKQn5Q",
+          "commit": {
+            "abbreviatedOid": "c5fd2e7"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T06:16:53Z",
+          "updatedAt": "2026-12-17T06:16:53Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "OK. So the model is on the client:\r\n\r\n* Client starts the connection, sends 1st flight, logs \"Session Initiated\"\r\n* Client receives server finished, accepts it, sends Client finished, logs \"Session accepted\"\r\n* Something goes wrong, client logs some kind of failure message.\r\n\r\nAnd on the server:\r\n\r\n* Server receives client's1st flight, logs \"Session Initiated\"\r\n* messages are exchanged\r\n* Server receives client finished, accepts it, sends Client finished, logs \"Session accepted\"\r\n* Something goes wrong, client logs some kind of failure message.\r\n\r\n\r\n\r\n\r\n",
+              "createdAt": "2026-12-17T06:16:53Z",
+              "updatedAt": "2026-12-17T06:16:54Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABfKRhvQ",
+          "commit": {
+            "abbreviatedOid": "cc10b75"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "Approving, so we can have a reference document to read. See suggestion.",
+          "createdAt": "2026-12-17T06:18:28Z",
+          "updatedAt": "2026-12-17T06:19:23Z",
+          "comments": [
+            {
+              "originalPosition": 48,
+              "body": "```suggestion\n? proposed_alpns: [* ALPNIdentifier]\n```",
+              "createdAt": "2026-12-17T06:18:28Z",
+              "updatedAt": "2026-12-17T06:19:23Z"
+            }
+          ]
         }
       ]
     },
@@ -401,7 +441,7 @@
       "labels": [],
       "body": "Add the `accepted` event which maps to sending the TLS Handshake Finish messages.\r\n\r\n**NOTE**\r\nReview the `initiated` event https://github.com/huitema/qlog-tls-extension/pull/5 first since decision there will influence how we structure this event.\r\n",
       "createdAt": "2026-12-12T22:39:46Z",
-      "updatedAt": "2026-12-12T22:45:10Z",
+      "updatedAt": "2026-12-17T06:23:00Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
@@ -413,7 +453,21 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABfKUI7w",
+          "commit": {
+            "abbreviatedOid": "102db1b"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "This is a fine start.",
+          "createdAt": "2026-12-17T06:23:00Z",
+          "updatedAt": "2026-12-17T06:23:00Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 7,
@@ -427,7 +481,7 @@
       "labels": [],
       "body": "This adds an event for resumption and 0-rtt.",
       "createdAt": "2026-12-16T08:39:31Z",
-      "updatedAt": "2026-12-16T08:39:32Z",
+      "updatedAt": "2026-12-17T06:10:02Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
@@ -439,7 +493,75 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABfKMpXA",
+          "commit": {
+            "abbreviatedOid": "5b4e882"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T06:10:01Z",
+          "updatedAt": "2026-12-17T06:10:02Z",
+          "comments": [
+            {
+              "originalPosition": 72,
+              "body": "Do we really need this event?\n\nOn the server side, the server is going to receive a ClientHello, and presumably log a \"Session initiated\" event. Will is also log a \"resumption\" event if the server hello contains a valid ticket? Or do we think of that as an intermediate event between \"initiated\" and \"accepted\"?\n\nOn the client side, is the client logging both \"Session Initiated\" and \"Resumption\"?\nOn the client side, I use an API to check whether the session is resumed and the ticket accepted, and another to check whether 0RTT is accepted. \nIt might be more logical to make the \"resumed\" and \"0rtt accepted\" (or refused) parameters of the \"session accepted\" event.\n",
+              "createdAt": "2026-12-17T06:10:01Z",
+              "updatedAt": "2026-12-17T06:10:01Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "id": "PR_kwDOVzih588AAAABXpBV8w",
+      "title": "Very rough definition of new session ticket event",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/8",
+      "state": "OPEN",
+      "author": "huitema",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Mostly a place holder. There are discuss points listed in the text.",
+      "createdAt": "2026-12-17T06:56:55Z",
+      "updatedAt": "2026-12-17T06:59:46Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
+      "headRepository": "huitema/qlog-tls-extension",
+      "headRefName": "session-ticket",
+      "headRefOid": "d584e44bb40b3c13870109eac299472e05dd5a3e",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABfKqpVA",
+          "commit": {
+            "abbreviatedOid": "9ec841c"
+          },
+          "author": "github-actions",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-17T06:57:39Z",
+          "updatedAt": "2026-12-17T06:57:40Z",
+          "comments": [
+            {
+              "originalPosition": 7,
+              "body": "````suggestion\nor receives a \"NewSessionTicket\" message.\n````",
+              "createdAt": "2026-12-17T06:57:39Z",
+              "updatedAt": "2026-12-17T06:57:40Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
