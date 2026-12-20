@@ -222,6 +222,43 @@ can instead log a single event with both fields once it learns the choice.
 A server logs this event once, after it chooses, with `client_alpns`,
 `server_alpns`, and `chosen_alpn`.
 
+## New Session Ticket
+
+The 'session ticket' event MAY be logged when the endpoint sends
+or receives a "NewSessionTicket" message.
+
+The event should log the "public" part of the ticket.
+
+Tickets include extensions. Endpoints should log the value of the
+EARLYDATAExtension if it is present.
+
+
+~~~ cddl
+TLSSESSIONTICKETInformation = {
+    ? ticket_lifetime: uint32
+    ? ticket_age_add: uint32
+    ? ticket_nonce: hexstring
+    ? ticket: hexstring
+    ? max_early_data_size: uint32
+    ? extensions: [* SESSIONTICKETExtension ]
+
+    * $$tls-alpninformation-extension
+}
+
+SESSIONTICKETExtension = {
+  ? ExtensionType: hexstring
+  ? extension_data: hextsring
+}
+
+
+~~~
+{: #tls-session-ticket-def title="TLSALPNInformation definition"}
+
+Discuss: do we really need to log the ticket content?
+
+Discuss: should we add an indication of origin, e.g. distinguish "sent" and "receive"?
+
+Discuss: how do we tie the new session ticket in one session log and the resumption ticket in a resumption event?
 
 # TLS Data Type Definitions {#data-types}
 
