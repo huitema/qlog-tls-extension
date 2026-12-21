@@ -150,6 +150,8 @@ Table of Contents
             +----------------------+------------+-------------+
             | tls:alpn_information | Core       | Section 5.4 |
             +----------------------+------------+-------------+
+            | tls:session_ticket   | Core       | Section 5.5 |
+            +----------------------+------------+-------------+
 
                             Table 1: TLS Events
 
@@ -162,7 +164,8 @@ Table of Contents
    TLSEventData = TLSInitiated /
                   TLSAccepted /
                   TLSResumption /
-                  TLSALPNInformation
+                  TLSALPNInformation /
+                  TLSSESSIONTICKETInformation
 
    $ProtocolEventData /= TLSEventData
 
