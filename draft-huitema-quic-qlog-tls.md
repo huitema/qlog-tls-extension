@@ -119,8 +119,6 @@ TLSEventData = TLSInitiated /
                TLSAccepted /
                TLSResumption /
                TLSALPNInformation
-               
-TLSEventData = TLSALPNInformation / 
 
 $ProtocolEventData /= TLSEventData
 ~~~
