@@ -107,10 +107,12 @@ this specification.
 | tls:accepted                 | Core       | {{tls-accepted}} |
 | tls:resumption               | Base       | {{tls-resumption}} |
 | tls:alpn_information         | Core       | {{tls-alpninformation}} |
+| tls:session_ticket           | Core       | {{tls-session_ticket}} |
 {: #tls-events title="TLS Events"}
 
 QUIC events extend the `$ProtocolEventData` extension point defined in
-{{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}. Additionally, they allow for direct extensibility by their use of
+{{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
+Additionally, they allow for direct extensibility by their use of
 per-event extension points via the `$$` CDDL "group socket" syntax, as also
 described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 
@@ -118,7 +120,8 @@ described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 TLSEventData = TLSInitiated /
                TLSAccepted /
                TLSResumption /
-               TLSALPNInformation
+               TLSALPNInformation /
+               TLSSESSIONTICKETInformation
 
 $ProtocolEventData /= TLSEventData
 ~~~
@@ -135,13 +138,35 @@ TODO: fill in other events besides ALPN
 
 ## initiated {#tls-initiated}
 
-The `initiated` qlog event logs a new TLS connection attempt. The Client logs it when sending a ClientHello and the Server logs it when receiving a ClientHello. The event has Core importance level.
+The `initiated` qlog event logs a new TLS connection attempt. The Client logs
+it when sending a ClientHello and the Server logs it when receiving a ClientHello.
+The event has Core importance level.
 
-A Client starts a new TLS connection by sending a ClientHello to the Server. The ClientHello contains the Client's preferences, which are used to negotiate the secure TLS connection. `supported_versions` is the list of TLS versions a Client is willing to negotiate. In TLS 1.2, this is a single value that comes from the `client_version` field and indicates the highest TLS version the client is willing to support. In TLS 1.3, the value is sent in the `supported_versions` extension. Both the Client and Server application MUST emit the `initiated` event and SHOULD include the `supported_versions` field.
+A Client starts a new TLS connection by sending a ClientHello to the Server.
+The ClientHello contains the Client's preferences, which are used to negotiate
+the secure TLS connection. `supported_versions` is the list of TLS versions a Client
+is willing to negotiate. In TLS 1.2, this is a single value that comes from the
+`client_version` field and indicates the highest TLS version the client is willing
+to support. In TLS 1.3, the value is sent in the `supported_versions` extension.
+Both the Client and Server application MUST emit the `initiated` event and SHOULD
+include the `supported_versions` field.
 
-The Application-Layer Protocol Negotiation (ALPN) extension {{?RFC7301}} indicates the application protocols (e.g. h2, h3, moq) that the client is willing to use. A Server that wants to serve multiple hostnames on the same address and port can use the Server Name Indication (SNI) extension ({{Section 3 of ?RFC6066}}) to distinguish between the different hosts (e.g. blog.example.com, app.example.com, example.com). The ALPN and SNI are optional fields in TLS. The Application MAY emit the `proposed_alpns` and `proposed_sni` fields.
+The Application-Layer Protocol Negotiation (ALPN) extension {{?RFC7301}} indicates
+the application protocols (e.g. h2, h3, moq) that the client is willing to use.
+A Server that wants to serve multiple hostnames on the same address and port can
+use the Server Name Indication (SNI) extension ({{Section 3 of ?RFC6066}})
+to distinguish between the different hosts (e.g. blog.example.com, app.example.com,
+example.com). The ALPN and SNI are optional fields in TLS. The Application MAY emit
+ the `proposed_alpns` and `proposed_sni` fields.
 
-In TLS 1.3, a Server that wants to negotiate different security parameters (e.g. `key_share`) can send the Client a HelloRetryRequest (HRR) message. An HRR adds one round trip to connection establishment and requires the Client to re-send the ClientHello with different security parameters. In this case the Application SHOULD emit a second `initiated` event and the Application MAY emit the `hrr_reply` field to indicate that the ClientHello was in response to an HRR. The difference between the first and second `initiated` event can be used to measure the extra delay caused by HRR.
+In TLS 1.3, a Server that wants to negotiate different security parameters
+(e.g. `key_share`) can send the Client a HelloRetryRequest (HRR) message.
+An HRR adds one round trip to connection establishment and requires the Client
+to re-send the ClientHello with different security parameters. In this case the
+Application SHOULD emit a second `initiated` event and the Application MAY emit
+the `hrr_reply` field to indicate that the ClientHello was in response to an HRR.
+The difference between the first and second `initiated` event can be used
+to measure the extra delay caused by HRR.
 
 ~~~ cddl
 TLSInitiated = {
@@ -168,9 +193,15 @@ TLSVersion = hexstring
 
 ## accepted {#tls-accepted}
 
-The `accepted` qlog event indicates that an endpoint has completed the handshake from its perspective and sent the TLS Finish message. At this point the endpoint should have negotiated the security parameters for the connection and established keys for sending Application data. The Client logs this event when sending its ClientFinish and the Server logs it sending its ServerFinish. The event has Core importance level and the Application must log this event.
+The `accepted` qlog event indicates that an endpoint has completed the handshake
+from its perspective and sent the TLS Finish message. At this point the endpoint
+should have negotiated the security parameters for the connection and established
+keys for sending Application data. The Client logs this event when sending its
+ClientFinish and the Server logs it sending its ServerFinish. The event has Core
+importance level and the Application must log this event.
 
-The `alpn` and `sni` fields represent the chosen value negotiated in the TLS Handshake. The Application SHOULD emit these fields.
+The `alpn` and `sni` fields represent the chosen value negotiated in the TLS Handshake.
+The Application SHOULD emit these fields.
 
 ~~~ cddl
 TLSAccepted = {
@@ -196,22 +227,29 @@ Session Resumption is a performance optimization which allows secrets and trust 
 connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a
 session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket
 in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers
-to save 1-RTT for TLS 1.2 and expensive CPU costs. The `resumption` event has Base importance level and Applications SHOULD emit it.
+to save 1-RTT for TLS 1.2 and expensive CPU costs. The `resumption` event has Base importance level
+and Applications SHOULD emit it.
 
-Session Resumption is an optional TLS feature and Applications SHOULD emit the `resumption_status` field to indicate
-if a session-ticket was offered by the Client and if resumption was successful. Applications SHOULD emit the `failure_reason`
-to communicate why a ticket was rejected.
+Session Resumption is an optional TLS feature and Applications SHOULD emit the `resumption_status`
+field to indicate if a session-ticket was offered by the Client and if resumption was successful.
+Applications SHOULD emit the `failure_reason` to communicate why a ticket was rejected.
 
-Each session-ticket carries a lifetime for which it is valid. Since expired session-tickets can be a reason for a rejected resumption,
-the `ticket_ttl` field captures the time left on a session-ticket in seconds. A positive number indicates that the ticket is still
-valid while a negative number indicates how long ago the ticket expired. Endpoints omit the field when they cannot read the ticket.
+Each session-ticket carries a lifetime for which it is valid.
+Since expired session-tickets can be a reason for a rejected resumption,
+the `ticket_ttl` field captures the time left on a session-ticket in seconds.
+A positive number indicates that the ticket is still
+valid while a negative number indicates how long ago the ticket expired.
+Endpoints omit the field when they cannot read the ticket.
 Applications SHOULD emit the `ticket_ttl` field.
 
-0-RTT is an optimization in TLS 1.3 that allows Clients to request data before completing the Handshake. A Server typically opts-in
-to 0-RTT support by issuing 0-RTT enabled session-tickets to the Client. A Client can then present the ticket along with an early-data
-request during its very first payload. A Server can then respond to the early-data request immediately, thus achieving a 0-RTT delay
-in data transfer. A Server can also change its mind and reject the 0-RTT request. Applications SHOULD emit the `zero_rtt_status` field
-to indicate the status of 0-RTT.
+0-RTT is an optimization in TLS 1.3 that allows Clients to request data
+before completing the Handshake. A Server typically opts-in
+to 0-RTT support by issuing 0-RTT enabled session-tickets to the Client.
+A Client can then present the ticket along with an early-data
+request during its very first payload. A Server can then respond to the
+early-data request immediately, thus achieving a 0-RTT delay
+in data transfer. A Server can also change its mind and reject the 0-RTT request.
+Applications SHOULD emit the `zero_rtt_status` field to indicate the status of 0-RTT.
 
 ~~~ cddl
 TLSResumption = {
@@ -292,7 +330,7 @@ can instead log a single event with both fields once it learns the choice.
 A server logs this event once, after it chooses, with `client_alpns`,
 `server_alpns`, and `chosen_alpn`.
 
-## New Session Ticket
+## New Session Ticket {#tls-session_ticket}
 
 The 'session ticket' event MAY be logged when the endpoint sends
 or receives a "NewSessionTicket" message.
