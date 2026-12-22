@@ -259,6 +259,9 @@ TLSResumption = {
     // reasons not listed in ResumptionFailureReason.
     ?failure_reason: ResumptionFailureReason / text
 
+    // Ticket information
+    ?ticket: Ticket
+
     // Seconds until the ticket expires, as computed by the logging endpoint.
     // A negative number means the ticket expired that many seconds ago.
     ?ticket_ttl: int
@@ -315,11 +318,6 @@ TLSALPNInformation = {
 
     * $$tls-alpninformation-extension
 }
-
-ALPNIdentifier = {
-  ? byte_value: hexstring
-  ? string_value: text
-}
 ~~~
 {: #tls-alpninformation-def title="TLSALPNInformation definition"}
 
@@ -343,19 +341,9 @@ EARLYDATAExtension if it is present.
 
 ~~~ cddl
 TLSSESSIONTICKETInformation = {
-    ? ticket_lifetime: uint32
-    ? ticket_age_add: uint32
-    ? ticket_nonce: hexstring
-    ? ticket: hexstring
-    ? max_early_data_size: uint32
-    ? extensions: [* SESSIONTICKETExtension ]
+    ticket : Ticket
 
-    * $$tls-alpninformation-extension
-}
-
-SESSIONTICKETExtension = {
-  ? ExtensionType: hexstring
-  ? extension_data: hextsring
+    * $$tls-session-ticket-extension
 }
 
 
@@ -370,7 +358,36 @@ Discuss: how do we tie the new session ticket in one session log and the resumpt
 
 # TLS Data Type Definitions {#data-types}
 
-TODO.
+## ALPNIdentifier
+
+~~~ cddl
+ALPNIdentifier = {
+  ? byte_value: hexstring
+  ? string_value: text
+}
+~~~
+
+## Ticket
+
+The ticket identifier is chosen by the logging agent. It can be anything, for example
+a 64 bit hash of the ticket value.
+
+~~~ cddl
+Ticket = {
+    * identifier => any
+    ? details: {
+        ? ticket_lifetime: uint32
+        ? ticket_age_add: uint32
+        ? ticket_nonce: hexstring
+        ? ticket: hexstring
+        ? max_early_data_size: uint32
+    }
+    ? raw: RawInfo
+
+    * $$tls-ticket-extension
+}
+~~~
+
 
 # Security Considerations {#security}
 
