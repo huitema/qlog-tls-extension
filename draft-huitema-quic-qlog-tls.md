@@ -218,11 +218,6 @@ TLSAccepted = {
 
 ## resumption {#tls-resumption}
 
-TLS is a collection of 3 sub-protocols: Handshake, Record, and Alert. The goal of the Handshake protocol
-is to establish encryption keys so that the Record protocol can send and receive encrypted data. Therefore,
-from the perspective of the Application, the Handshake is pure overhead. TLS 1.2 takes a minimum of 2-RTTs
-to complete the Handshake, while a TLS 1.3 handshake can complete in 1-RTT.
-
 Session Resumption is a performance optimization which allows secrets and trust established in a previous
 connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a
 session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket
