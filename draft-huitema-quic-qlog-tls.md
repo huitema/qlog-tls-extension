@@ -222,8 +222,9 @@ Session Resumption is a performance optimization which allows secrets and trust 
 connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a
 session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket
 in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers
-to save 1-RTT for TLS 1.2 and expensive CPU costs. The `resumption` event has Base importance level
-and Applications SHOULD emit it.
+to save expensive CPU costs and save 1-RTT for TLS 1.2 connections.
+
+The `resumption` event has Base importance level and Applications SHOULD emit it.
 
 Session Resumption is an optional TLS feature and Applications SHOULD emit the `resumption_status`
 field to indicate if a session-ticket was offered by the Client and if resumption was successful.
