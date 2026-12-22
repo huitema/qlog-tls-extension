@@ -1051,7 +1051,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Huitema &amp; Kothari</td>
-<td class="center">Expires 24 June 2027</td>
+<td class="center">Expires 25 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1064,12 +1064,12 @@ svg {
 <dd class="internet-draft">draft-huitema-quic-qlog-tls-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-21" class="published">21 December 2026</time>
+<time datetime="2026-12-22" class="published">22 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1124,7 +1124,7 @@ relevant events and proposes logging extensions.<a href="#section-abstract-1" cl
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1192,6 +1192,14 @@ relevant events and proposes logging extensions.<a href="#section-abstract-1" cl
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
             <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-tls-data-type-definitions" class="internal xref">TLS Data Type Definitions</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-alpnidentifier" class="internal xref">ALPNIdentifier</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-ticket" class="internal xref">Ticket</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
             <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
@@ -1510,6 +1518,9 @@ TLSResumption = {
     // reasons not listed in ResumptionFailureReason.
     ?failure_reason: ResumptionFailureReason / text
 
+    // Ticket information
+    ?ticket: Ticket
+
     // Seconds until the ticket expires, as computed by the logging endpoint.
     // A negative number means the ticket expired that many seconds ago.
     ?ticket_ttl: int
@@ -1573,11 +1584,6 @@ TLSALPNInformation = {
 
     * $$tls-alpninformation-extension
 }
-
-ALPNIdentifier = {
-  ? byte_value: hexstring
-  ? string_value: text
-}
 </pre>
 </div>
 <figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
@@ -1606,19 +1612,9 @@ EARLYDATAExtension if it is present.<a href="#section-5.5-3" class="pilcrow">¶<
           <div class="lang-cddl sourcecode" id="section-5.5-4.1">
 <pre>
 TLSSESSIONTICKETInformation = {
-    ? ticket_lifetime: uint32
-    ? ticket_age_add: uint32
-    ? ticket_nonce: hexstring
-    ? ticket: hexstring
-    ? max_early_data_size: uint32
-    ? extensions: [* SESSIONTICKETExtension ]
+    ticket : Ticket
 
-    * $$tls-alpninformation-extension
-}
-
-SESSIONTICKETExtension = {
-  ? ExtensionType: hexstring
-  ? extension_data: hextsring
+    * $$tls-session-ticket-extension
 }
 
 
@@ -1640,7 +1636,47 @@ SESSIONTICKETExtension = {
       <h2 id="name-tls-data-type-definitions">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-tls-data-type-definitions" class="section-name selfRef">TLS Data Type Definitions</a>
       </h2>
-<p id="section-6-1">TODO.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<div id="alpnidentifier">
+<section id="section-6.1">
+        <h3 id="name-alpnidentifier">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-alpnidentifier" class="section-name selfRef">ALPNIdentifier</a>
+        </h3>
+<div class="lang-cddl sourcecode" id="section-6.1-1">
+<pre>
+ALPNIdentifier = {
+  ? byte_value: hexstring
+  ? string_value: text
+}
+</pre><a href="#section-6.1-1" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="ticket">
+<section id="section-6.2">
+        <h3 id="name-ticket">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-ticket" class="section-name selfRef">Ticket</a>
+        </h3>
+<p id="section-6.2-1">The ticket identifier is chosen by the logging agent. It can be anything, for example
+a 64 bit hash of the ticket value.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<div class="lang-cddl sourcecode" id="section-6.2-2">
+<pre>
+Ticket = {
+    * identifier =&gt; any
+    ? details: {
+        ? ticket_lifetime: uint32
+        ? ticket_age_add: uint32
+        ? ticket_nonce: hexstring
+        ? ticket: hexstring
+        ? max_early_data_size: uint32
+    }
+    ? raw: RawInfo
+
+    * $$tls-ticket-extension
+}
+</pre><a href="#section-6.2-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
 </section>
 </div>
 <div id="security">

@@ -5,7 +5,7 @@
 QUIC                                                          C. Huitema
 Internet-Draft                                      Private Octopus Inc.
 Intended status: Informational                                A. Kothari
-Expires: 24 June 2027                                   21 December 2026
+Expires: 25 June 2027                                   22 December 2026
 
 
                      QLOG extension for TLS events
@@ -48,7 +48,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -78,6 +78,8 @@ Table of Contents
      5.4.  alpn_information
      5.5.  New Session Ticket
    6.  TLS Data Type Definitions
+     6.1.  ALPNIdentifier
+     6.2.  Ticket
    7.  Security Considerations
    8.  IANA Considerations
    9.  References
@@ -313,6 +315,9 @@ Table of Contents
        // reasons not listed in ResumptionFailureReason.
        ?failure_reason: ResumptionFailureReason / text
 
+       // Ticket information
+       ?ticket: Ticket
+
        // Seconds until the ticket expires, as computed by the logging endpoint.
        // A negative number means the ticket expired that many seconds ago.
        ?ticket_ttl: int
@@ -369,11 +374,6 @@ Table of Contents
        * $$tls-alpninformation-extension
    }
 
-   ALPNIdentifier = {
-     ? byte_value: hexstring
-     ? string_value: text
-   }
-
                   Figure 5: TLSALPNInformation definition
 
    A client usually logs this event twice: first with client_alpns when
@@ -395,19 +395,9 @@ Table of Contents
    EARLYDATAExtension if it is present.
 
    TLSSESSIONTICKETInformation = {
-       ? ticket_lifetime: uint32
-       ? ticket_age_add: uint32
-       ? ticket_nonce: hexstring
-       ? ticket: hexstring
-       ? max_early_data_size: uint32
-       ? extensions: [* SESSIONTICKETExtension ]
+       ticket : Ticket
 
-       * $$tls-alpninformation-extension
-   }
-
-   SESSIONTICKETExtension = {
-     ? ExtensionType: hexstring
-     ? extension_data: hextsring
+       * $$tls-session-ticket-extension
    }
 
                   Figure 6: TLSALPNInformation definition
@@ -422,7 +412,31 @@ Table of Contents
 
 6.  TLS Data Type Definitions
 
-   TODO.
+6.1.  ALPNIdentifier
+
+   ALPNIdentifier = {
+     ? byte_value: hexstring
+     ? string_value: text
+   }
+
+6.2.  Ticket
+
+   The ticket identifier is chosen by the logging agent.  It can be
+   anything, for example a 64 bit hash of the ticket value.
+
+   Ticket = {
+       * identifier => any
+       ? details: {
+           ? ticket_lifetime: uint32
+           ? ticket_age_add: uint32
+           ? ticket_nonce: hexstring
+           ? ticket: hexstring
+           ? max_early_data_size: uint32
+       }
+       ? raw: RawInfo
+
+       * $$tls-ticket-extension
+   }
 
 7.  Security Considerations
 
