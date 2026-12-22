@@ -248,45 +248,30 @@ in data transfer. A Server can also change its mind and reject the 0-RTT request
 Applications SHOULD emit the `zero_rtt_status` field to indicate the status of 0-RTT.
 
 ~~~ cddl
-TLSResumption = {
-    ?resumption_status: ResumptionStatus
+TLSResumptionOffered = {
+    ; ---- session resumption
+    ? ticket_offered: bool
+    ? tickets: [Ticket]
 
-    // The reason for the `rejected` status. Free text covers
-    // reasons not listed in ResumptionFailureReason.
-    ?failure_reason: ResumptionFailureReason / text
-
-    // Ticket information
-    ?ticket: Ticket
-
-    // Seconds until the ticket expires, as computed by the logging endpoint.
-    // A negative number means the ticket expired that many seconds ago.
-    ?ticket_ttl: int
-
-    // session-ticket supports 0-rtt/early resumption
-    ?zero_rtt_status: ZeroRttStatus
-
-    * $$tls-resumption-extension
+    ; ---- 0-RTT
+    ? ticket_supports_zero_rtt: bool
+    ? early_data_requested: bool
 }
 
-// not_offered: Client did NOT offer a session-ticket
-// resumed: Client offered a session-ticket and session was resumed
-// rejected: Client offered a session-ticket and session was NOT resumed
-ResumptionStatus = "not_offered" / "resumed" / "rejected"
+TLSResumptionOutcome = {
+    ; ---- session resumption
+    ? resumed: bool
+    ? accepted_ticket: Ticket
+    ; The reason for the `rejected` status. Free text covers
+    ; reasons not listed in ResumptionFailureReason.
+    ? failure_reason: text
 
-// expired: the ticket lifetime had elapsed
-// unknown_ticket: the server could not decrypt or find the ticket
-// cipher_mismatch: the ticket cipher suite was not offered or not acceptable
-// alpn_mismatch: the ALPN differs from the original connection
-// sni_mismatch: the server name differs from the original connection
-// policy: the server declined resumption for a local reason
-ResumptionFailureReason = "expired" / "unknown_ticket" / "cipher_mismatch" /
-    "alpn_mismatch" / "sni_mismatch" / "policy"
+    ; ---- 0-RTT
+    ? early_data_accepted: bool
+    ? early_data_rejection_reason: text
+}
 
-// not_supported: session-ticket does NOT allow early data
-// not_offered: session-ticket allows early data but Client sent none
-// accepted: Client sent early data and Server accepted it
-// rejected: Client sent early data and Server rejected it
-ZeroRttStatus = "not_supported" / "not_offered" / "accepted" / "rejected"
+* $$tls-resumption-extension
 ~~~
 {: #tls-resumption-def title="TLSResumption definition"}
 
