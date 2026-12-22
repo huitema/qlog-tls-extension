@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T00:23:03.459478+00:00",
+  "timestamp": "2026-12-22T00:22:27.112968+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -247,24 +247,26 @@
       "id": "PR_kwDOVzih588AAAABVsPb7g",
       "title": "event: Add the initiated event.",
       "url": "https://github.com/huitema/qlog-tls-extension/pull/5",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "toidiu",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Add the `initiated` event which maps to the TLS ClientHello.",
       "createdAt": "2026-12-10T08:36:43Z",
-      "updatedAt": "2026-12-17T06:19:23Z",
+      "updatedAt": "2026-12-20T04:36:54Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
       "headRepository": "toidiu/qlog-tls-extension",
       "headRefName": "ak-eventInitiated",
-      "headRefOid": "cc10b75af5461aabaf73aa69fd1555ab0e6bad97",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "5fcd9492ccf5ead38aae75c5ac3c05ba1998b71a",
+      "closedAt": "2026-12-20T04:36:50Z",
+      "mergedAt": "2026-12-20T04:36:50Z",
+      "mergedBy": "toidiu",
+      "mergeCommit": {
+        "oid": "8592da9c796b41182eb12137972a719d5c85b673"
+      },
       "comments": [],
       "reviews": [
         {
@@ -426,6 +428,26 @@
               "updatedAt": "2026-12-17T06:19:23Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABfyiQNg",
+          "commit": {
+            "abbreviatedOid": "c5fd2e7"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T04:30:37Z",
+          "updatedAt": "2026-12-20T04:30:37Z",
+          "comments": [
+            {
+              "originalPosition": 51,
+              "body": "Server receives client finished, accepts it, sends **Server** finished, logs \"Session accepted\"\r\n\r\nI think you meant **Server**. Basically the server will log accepted when it accepts the connection from its perspective.\r\n\r\nI do think its worth implementing to confirm if it actually works out this cleanly.\r\n\r\n",
+              "createdAt": "2026-12-20T04:30:37Z",
+              "updatedAt": "2026-12-20T04:34:38Z"
+            }
+          ]
         }
       ]
     },
@@ -434,24 +456,26 @@
       "id": "PR_kwDOVzih588AAAABWZUdiA",
       "title": " event: Add the accepted event.",
       "url": "https://github.com/huitema/qlog-tls-extension/pull/6",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "toidiu",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Add the `accepted` event which maps to sending the TLS Handshake Finish messages.\r\n\r\n**NOTE**\r\nReview the `initiated` event https://github.com/huitema/qlog-tls-extension/pull/5 first since decision there will influence how we structure this event.\r\n",
       "createdAt": "2026-12-12T22:39:46Z",
-      "updatedAt": "2026-12-17T06:23:00Z",
+      "updatedAt": "2026-12-20T04:42:44Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
-      "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
+      "baseRefOid": "8592da9c796b41182eb12137972a719d5c85b673",
       "headRepository": "toidiu/qlog-tls-extension",
       "headRefName": "ak-eventAccepted",
-      "headRefOid": "102db1b372bd54a64443cedaae28f12d7bc35ead",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "49034b913dda697d06968070f41e7bfba314fdf9",
+      "closedAt": "2026-12-20T04:42:39Z",
+      "mergedAt": "2026-12-20T04:42:39Z",
+      "mergedBy": "toidiu",
+      "mergeCommit": {
+        "oid": "12aec71a9af9ca778b0b5f345bee77b6edde16b0"
+      },
       "comments": [],
       "reviews": [
         {
@@ -474,24 +498,26 @@
       "id": "PR_kwDOVzih588AAAABXVimvg",
       "title": "event: Add a resumption event that covers session resumption and 0-rtt.",
       "url": "https://github.com/huitema/qlog-tls-extension/pull/7",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "toidiu",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "This adds an event for resumption and 0-rtt.",
       "createdAt": "2026-12-16T08:39:31Z",
-      "updatedAt": "2026-12-17T06:10:02Z",
+      "updatedAt": "2026-12-22T00:02:31Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
-      "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
+      "baseRefOid": "2ebc2eda919bfec288225822beb8325a09a59140",
       "headRepository": "toidiu/qlog-tls-extension",
       "headRefName": "ak-eventResumption",
-      "headRefOid": "5b4e8822b78df2beae2befa04a3884378b83bf46",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "11284205a3e110230606f8fde9ffb0641bd47d89",
+      "closedAt": "2026-12-21T07:26:12Z",
+      "mergedAt": "2026-12-21T07:26:12Z",
+      "mergedBy": "huitema",
+      "mergeCommit": {
+        "oid": "ad52a3daecedd3752a2fb4ab0451a75844e54c45"
+      },
       "comments": [],
       "reviews": [
         {
@@ -513,6 +539,79 @@
               "updatedAt": "2026-12-17T06:10:01Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf3Jm2Q",
+          "commit": {
+            "abbreviatedOid": "5b4e882"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T23:31:39Z",
+          "updatedAt": "2026-12-20T23:31:39Z",
+          "comments": [
+            {
+              "originalPosition": 72,
+              "body": "> It might be more logical to make the \"resumed\" and \"0rtt accepted\" (or refused) parameters of the \"session accepted\" event.\r\n\r\nIn fact I feel we might want to have something in both initiated and accepted.\r\n\r\n- Initiated: an indicator that the Client \"offered\" a session ticket (this feels necessary to link the cause and effect + capture the HRR case where offered resumption is ignored)\r\n- Accepted\" an indicator that resumption was successful/failed",
+              "createdAt": "2026-12-20T23:31:39Z",
+              "updatedAt": "2026-12-20T23:31:39Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf3J7WQ",
+          "commit": {
+            "abbreviatedOid": "5b4e882"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T23:32:52Z",
+          "updatedAt": "2026-12-20T23:32:52Z",
+          "comments": [
+            {
+              "originalPosition": 72,
+              "body": "All the enum variants seem a little heavy handed so might also simplify them for the first version.",
+              "createdAt": "2026-12-20T23:32:52Z",
+              "updatedAt": "2026-12-20T23:32:52Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf6IJIQ",
+          "commit": {
+            "abbreviatedOid": "016d53f"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "Let's merge this, so we can have a complete document.\nI have fixed the merge issue.",
+          "createdAt": "2026-12-21T07:23:03Z",
+          "updatedAt": "2026-12-21T07:23:03Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABgH38YQ",
+          "commit": {
+            "abbreviatedOid": "5b4e882"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-22T00:02:30Z",
+          "updatedAt": "2026-12-22T00:02:31Z",
+          "comments": [
+            {
+              "originalPosition": 72,
+              "body": "I tried writing resumption as fields in Accepted but keep coming back to a separate event. @huitema thoughts?\r\n\r\nA separate event seem simpler for capturing the final result of resumption for two reasons:\r\n- Self contained: A TLS connection might not succeed, which mean the `Accepted` event is not guaranteed to be emitted. Which means we potentially miss `resumption_failure_reason` and `early_data_accepted`.\r\n- Avoid storing state: emitting as part of `Accepted` implies that we need to store the resumption related info till we emit the Accepted event. A separate event lets a connection emit immediately and stay stateless.\r\n\r\nSo `SessionResumptionOutcome` should be a separate event and I am leaning towards `SessionResumptionOffered` as a separate event also.\r\n\r\n```\r\nInitiated / SessionResumptionOffered { <--- part of Initiated or a separate event?\r\n    ; session resumption\r\n    ? session_ticket_offered:\r\n    ? session_ticket_hash: [hexstring]   <--- can be multiple (ticket_ttl and other info need to be per ticket)\r\n\r\n    ; 0-RTT\r\n    ? session_ticket_supports_zero_rtt: bool\r\n    ? early_data_requested: bool\r\n}\r\n\r\nSessionResumptionOutcome {\r\n    ; session resumption\r\n    ? resumption_status: \"resumed\" / \"rejected\"\r\n    ? accepted_session_ticket_hash: hexstring\r\n\r\n    ; 0-RTT\r\n    ? early_data_accepted: bool\r\n\r\n    ? resumption_failure_reason: text\r\n}\r\n```\r\n",
+              "createdAt": "2026-12-22T00:02:31Z",
+              "updatedAt": "2026-12-22T00:09:30Z"
+            }
+          ]
         }
       ]
     },
@@ -521,24 +620,26 @@
       "id": "PR_kwDOVzih588AAAABXpBV8w",
       "title": "Very rough definition of new session ticket event",
       "url": "https://github.com/huitema/qlog-tls-extension/pull/8",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "huitema",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
       "body": "Mostly a place holder. There are discuss points listed in the text.",
       "createdAt": "2026-12-17T06:56:55Z",
-      "updatedAt": "2026-12-17T06:59:46Z",
+      "updatedAt": "2026-12-20T22:46:48Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "61bf5fb48d25760464f62c4e0dafeddc3aedbc26",
       "headRepository": "huitema/qlog-tls-extension",
       "headRefName": "session-ticket",
       "headRefOid": "d584e44bb40b3c13870109eac299472e05dd5a3e",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-20T22:46:48Z",
+      "mergedAt": "2026-12-20T22:46:48Z",
+      "mergedBy": "huitema",
+      "mergeCommit": {
+        "oid": "2ebc2eda919bfec288225822beb8325a09a59140"
+      },
       "comments": [],
       "reviews": [
         {
@@ -560,6 +661,121 @@
               "updatedAt": "2026-12-17T06:57:40Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf26E6A",
+          "commit": {
+            "abbreviatedOid": "d584e44"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T22:37:24Z",
+          "updatedAt": "2026-12-20T22:37:24Z",
+          "comments": [
+            {
+              "originalPosition": 40,
+              "body": "A hash over the ticket seems like the only reliable way and should be cheap enough.",
+              "createdAt": "2026-12-20T22:37:24Z",
+              "updatedAt": "2026-12-20T22:37:24Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf26dDg",
+          "commit": {
+            "abbreviatedOid": "d584e44"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T22:38:49Z",
+          "updatedAt": "2026-12-20T22:38:50Z",
+          "comments": [
+            {
+              "originalPosition": 38,
+              "body": "This is something we should answer for most events.",
+              "createdAt": "2026-12-20T22:38:49Z",
+              "updatedAt": "2026-12-20T22:38:50Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf27CFA",
+          "commit": {
+            "abbreviatedOid": "d584e44"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T22:40:46Z",
+          "updatedAt": "2026-12-20T22:40:46Z",
+          "comments": [
+            {
+              "originalPosition": 36,
+              "body": "No, I think not. The the entire ticket seems excessive and not necessarily useful since it should be opaque. The hash for tying two session together might be an alternative.",
+              "createdAt": "2026-12-20T22:40:46Z",
+              "updatedAt": "2026-12-20T22:40:46Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABf27Oeg",
+          "commit": {
+            "abbreviatedOid": "d584e44"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Lets get it merged so we can build on it.",
+          "createdAt": "2026-12-20T22:41:14Z",
+          "updatedAt": "2026-12-20T22:41:14Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "id": "PR_kwDOVzih588AAAABYoHTQg",
+      "title": "Short lines",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/9",
+      "state": "MERGED",
+      "author": "huitema",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Tidy the headers.\nBreak long lines into short ones.",
+      "createdAt": "2026-12-21T07:56:57Z",
+      "updatedAt": "2026-12-21T19:14:42Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "ad52a3daecedd3752a2fb4ab0451a75844e54c45",
+      "headRepository": "huitema/qlog-tls-extension",
+      "headRefName": "short-lines",
+      "headRefOid": "b2067689fc7e0e7648a8e0d699e5b125e1628b08",
+      "closedAt": "2026-12-21T19:14:08Z",
+      "mergedAt": "2026-12-21T19:14:08Z",
+      "mergedBy": "toidiu",
+      "mergeCommit": {
+        "oid": "b9d6b61539e32599dd8b34140c192bff1d1b8d34"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABgEOhXQ",
+          "commit": {
+            "abbreviatedOid": "b206768"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-21T19:12:38Z",
+          "updatedAt": "2026-12-21T19:12:38Z",
+          "comments": []
         }
       ]
     }
