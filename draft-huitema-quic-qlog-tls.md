@@ -105,7 +105,8 @@ this specification.
 |:--------------------------------------|:-----------| :------------|
 | tls:initiated                | Core       | {{tls-initiated}} |
 | tls:accepted                 | Core       | {{tls-accepted}} |
-| tls:resumption               | Base       | {{tls-resumption}} |
+| tls:resumption_offered       | Base       | {{tls-resumption-offered}} |
+| tls:resumption_outcome       | Base       | {{tls-resumption-outcome}} |
 | tls:alpn_information         | Core       | {{tls-alpninformation}} |
 | tls:session_ticket           | Core       | {{tls-session_ticket}} |
 {: #tls-events title="TLS Events"}
@@ -233,7 +234,8 @@ support by issuing 0-RTT enabled session-tickets to the Client. A Client can
 then present the ticket along with an early-data request during its very first
 payload. A Server can then accept the request and serve a response immediately.
 
-### TLSResumptionOffered
+### resumption_offered {#tls-resumption-offered}
+
 The `TLSResumptionOffered` event has Base importance level. Applications SHOULD
 emit the event.
 
@@ -244,7 +246,8 @@ offered.
 Applications SHOULD emit the `ticket_supports_zero_rtt` to indicate if 0-RTT was
 supported and `early_data_requested` to indicate if early data was requested.
 
-### TLSResumptionOutcome
+### resumption_outcome {#tls-resumption-outcome}
+
 The `TLSResumptionOutcome` event has Base importance level. Applications SHOULD
 emit the event.
 
@@ -267,7 +270,7 @@ TLSResumptionOffered = {
     ; The session-ticket supports 0-RTT resumption.
     ? ticket_supports_zero_rtt: bool
 
-    ; The Client make an early data request assuming
+    ; The Client makes an early data request assuming
     ; the 0-RTT handshake would succeed.
     ? early_data_requested: bool
 
@@ -296,7 +299,7 @@ TLSResumptionOutcome = {
     * $$tls-resumption-outcome-extension
 }
 ~~~
-{: #tls-resumption-def title="TLSResumptionOutcome definition"}
+{: #tls-resumption-outcome-def title="TLSResumptionOutcome definition"}
 
 ## alpn_information {#tls-alpninformation}
 
