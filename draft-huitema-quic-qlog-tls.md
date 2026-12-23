@@ -224,56 +224,77 @@ session-ticket (or session ID for TLS 1.2) to the Client. The Client can then pr
 in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers
 to save expensive CPU costs and save 1-RTT for TLS 1.2 connections.
 
-The `resumption` event has Base importance level and Applications SHOULD emit it.
+### TLSResumptionOffered
+The `TLSResumptionOffered` event has Base importance level. Applications SHOULD
+emit the event.
 
-Session Resumption is an optional TLS feature and Applications SHOULD emit the `resumption_status`
-field to indicate if a session-ticket was offered by the Client and if resumption was successful.
-Applications SHOULD emit the `failure_reason` to communicate why a ticket was rejected.
+Session Resumption is an optional TLS feature and Applications SHOULD emit the
+`ticket_offered` and `tickets` fields to indicate which tickets the Client
+offered.
 
-Each session-ticket carries a lifetime for which it is valid.
-Since expired session-tickets can be a reason for a rejected resumption,
-the `ticket_ttl` field captures the time left on a session-ticket in seconds.
-A positive number indicates that the ticket is still
-valid while a negative number indicates how long ago the ticket expired.
-Endpoints omit the field when they cannot read the ticket.
-Applications SHOULD emit the `ticket_ttl` field.
+0-RTT is an additional optimization in TLS 1.3 that allows Clients to request
+data before completing the Handshake. A Server typically opts-in to 0-RTT
+support by issuing 0-RTT enabled session-tickets to the Client. A Client can
+then present the ticket along with an early-data request during its very first
+payload and a Server can then respond to the early-data request immediately,
+thus achieving a 0-RTT delay in data transfer.
 
-0-RTT is an optimization in TLS 1.3 that allows Clients to request data
-before completing the Handshake. A Server typically opts-in
-to 0-RTT support by issuing 0-RTT enabled session-tickets to the Client.
-A Client can then present the ticket along with an early-data
-request during its very first payload. A Server can then respond to the
-early-data request immediately, thus achieving a 0-RTT delay
-in data transfer. A Server can also change its mind and reject the 0-RTT request.
-Applications SHOULD emit the `zero_rtt_status` field to indicate the status of 0-RTT.
+Applications SHOULD emit the `ticket_supports_zero_rtt` to indicate if 0-RTT was
+supported and `early_data_requested` to indicate if early data was requested.
+
+### TLSResumptionOutcome
+The `TLSResumptionOutcome` event has Base importance level. Applications SHOULD
+emit the event.
+
+Applications SHOULD emit the `resumed` and `accepted_ticket` fields to indicate
+if the session resumption was successful. Applications SHOULD emit the
+`failure_reason` to indicate why resumption was unsuccessful.
+
+Applications SHOULD emit the `early_data_accepted` field to indicate if the
+Server accepted the early data request or `early_data_rejection_reason` to
+indicate the reason for the rejection.
 
 ~~~ cddl
 TLSResumptionOffered = {
-    ; ---- session resumption
+    ; Client offered a session-ticket.
     ? ticket_offered: bool
+
+    ; The list of tickets the client offered.
     ? tickets: [Ticket]
 
-    ; ---- 0-RTT
+    ; The session-ticket supports 0-RTT resumption.
     ? ticket_supports_zero_rtt: bool
+
+    ; The Client make an early data request assuming
+    ; the 0-RTT handshake would succeed.
     ? early_data_requested: bool
 }
 
+* $$tls-resumption-offered-extension
+~~~
+{: #tls-resumption-offered-def title="TLSResumptionOffered definition"}
+
+~~~ cddl
 TLSResumptionOutcome = {
-    ; ---- session resumption
+    ; A session-ticket was used to resume this session.
     ? resumed: bool
+
+    ; The session-ticket that was used to resume this session.
     ? accepted_ticket: Ticket
-    ; The reason for the `rejected` status. Free text covers
-    ; reasons not listed in ResumptionFailureReason.
+
+    ; The reason resumption failed.
     ? failure_reason: text
 
-    ; ---- 0-RTT
+    ; The TLS Server accepted the Client's early data request.
     ? early_data_accepted: bool
+
+    ; The reason the TLS Server rejected the early data request.
     ? early_data_rejection_reason: text
 }
 
-* $$tls-resumption-extension
+* $$tls-resumption-outcome-extension
 ~~~
-{: #tls-resumption-def title="TLSResumption definition"}
+{: #tls-resumption-def title="TLSResumptionOutcome definition"}
 
 ## alpn_information {#tls-alpninformation}
 
