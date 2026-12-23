@@ -218,11 +218,19 @@ TLSAccepted = {
 
 ## resumption {#tls-resumption}
 
-Session Resumption is a performance optimization which allows secrets and trust established in a previous
-connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a
-session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket
-in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers
-to save expensive CPU costs and save 1-RTT for TLS 1.2 connections.
+Session Resumption is a performance optimization which allows secrets and trust
+established in a previous connection to bootstrap future connections. A Server
+willing to support Session Resumption, first sends a session-ticket (or session
+ID for TLS 1.2) to the Client. The Client can then present the session-ticket in
+a future connection to take advantage of an abbreviated Handshake. The
+abbreviated Handshake allows peers to save expensive CPU costs and save 1-RTT
+for TLS 1.2 connections.
+
+0-RTT is an additional optimization in TLS 1.3 that allows Clients to request
+data before completing the Handshake. A Server typically opts-in to 0-RTT
+support by issuing 0-RTT enabled session-tickets to the Client. A Client can
+then present the ticket along with an early-data request during its very first
+payload. A Server can then accept the request and serve a response immediately.
 
 ### TLSResumptionOffered
 The `TLSResumptionOffered` event has Base importance level. Applications SHOULD
@@ -231,13 +239,6 @@ emit the event.
 Session Resumption is an optional TLS feature and Applications SHOULD emit the
 `ticket_offered` and `tickets` fields to indicate which tickets the Client
 offered.
-
-0-RTT is an additional optimization in TLS 1.3 that allows Clients to request
-data before completing the Handshake. A Server typically opts-in to 0-RTT
-support by issuing 0-RTT enabled session-tickets to the Client. A Client can
-then present the ticket along with an early-data request during its very first
-payload and a Server can then respond to the early-data request immediately,
-thus achieving a 0-RTT delay in data transfer.
 
 Applications SHOULD emit the `ticket_supports_zero_rtt` to indicate if 0-RTT was
 supported and `early_data_requested` to indicate if early data was requested.
