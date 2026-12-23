@@ -119,7 +119,8 @@ described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 ~~~ cddl
 TLSEventData = TLSInitiated /
                TLSAccepted /
-               TLSResumption /
+               TLSResumptionOffered /
+               TLSResumptionOutcome /
                TLSALPNInformation /
                TLSSESSIONTICKETInformation
 
@@ -269,9 +270,9 @@ TLSResumptionOffered = {
     ; The Client make an early data request assuming
     ; the 0-RTT handshake would succeed.
     ? early_data_requested: bool
-}
 
-* $$tls-resumption-offered-extension
+    * $$tls-resumption-offered-extension
+}
 ~~~
 {: #tls-resumption-offered-def title="TLSResumptionOffered definition"}
 
@@ -291,9 +292,9 @@ TLSResumptionOutcome = {
 
     ; The reason the TLS Server rejected the early data request.
     ? early_data_rejection_reason: text
-}
 
-* $$tls-resumption-outcome-extension
+    * $$tls-resumption-outcome-extension
+}
 ~~~
 {: #tls-resumption-def title="TLSResumptionOutcome definition"}
 
