@@ -222,42 +222,30 @@ TLSAccepted = {
 
 Session Resumption is a performance optimization which allows secrets and trust
 established in a previous connection to bootstrap future connections. A Server
-willing to support Session Resumption, first sends a session-ticket (or session
-ID for TLS 1.2) to the Client. The Client can then present the session-ticket in
-a future connection to take advantage of an abbreviated Handshake. The
-abbreviated Handshake allows peers to save expensive CPU costs and save 1-RTT
-for TLS 1.2 connections.
+willing to support Session Resumption first sends a session-ticket
+(session-ticket or session ID for TLS 1.2) to the Client. The Client can then
+present the session-ticket in a future connection to take advantage of an
+abbreviated Handshake. The abbreviated Handshake allows peers to save expensive
+CPU costs and save 1-RTT for TLS 1.2 connections.
 
 0-RTT is an additional optimization in TLS 1.3 that allows Clients to request
 data before completing the Handshake. A Server typically opts-in to 0-RTT
 support by issuing 0-RTT enabled session-tickets to the Client. A Client can
 then present the ticket along with an early-data request during its very first
-payload. A Server can then accept the request and serve a response immediately.
+payload. A Server can accept the request and serve a response immediately.
 
 ### resumption_offered {#tls-resumption-offered}
 
-The `TLSResumptionOffered` event has Base importance level. Applications SHOULD
+The `resumption_offered` event has Base importance level and Applications SHOULD
 emit the event.
 
 Session Resumption is an optional TLS feature and Applications SHOULD emit the
 `ticket_offered` and `tickets` fields to indicate which tickets the Client
 offered.
 
-Applications SHOULD emit the `ticket_supports_zero_rtt` to indicate if 0-RTT was
-supported and `early_data_requested` to indicate if early data was requested.
-
-### resumption_outcome {#tls-resumption-outcome}
-
-The `TLSResumptionOutcome` event has Base importance level. Applications SHOULD
-emit the event.
-
-Applications SHOULD emit the `resumed` and `accepted_ticket` fields to indicate
-if the session resumption was successful. Applications SHOULD emit the
-`failure_reason` to indicate why resumption was unsuccessful.
-
-Applications SHOULD emit the `early_data_accepted` field to indicate if the
-Server accepted the early data request or `early_data_rejection_reason` to
-indicate the reason for the rejection.
+The `max_early_data_size` field in `Ticket` indicates if the session ticket
+supports 0-RTT resumption. Applications SHOULD emit `early_data_requested` to
+indicate if the Client requested early data.
 
 ~~~ cddl
 TLSResumptionOffered = {
@@ -267,9 +255,6 @@ TLSResumptionOffered = {
     ; The list of tickets the client offered.
     ? tickets: [Ticket]
 
-    ; The session-ticket supports 0-RTT resumption.
-    ? ticket_supports_zero_rtt: bool
-
     ; The Client makes an early data request assuming
     ; the 0-RTT handshake would succeed.
     ? early_data_requested: bool
@@ -278,6 +263,19 @@ TLSResumptionOffered = {
 }
 ~~~
 {: #tls-resumption-offered-def title="TLSResumptionOffered definition"}
+
+### resumption_outcome {#tls-resumption-outcome}
+
+The `resumption_outcome` event has Base importance level and Applications SHOULD
+emit the event.
+
+Applications SHOULD emit the `resumed` and `accepted_ticket` fields to indicate
+if the session resumption was successful. Applications SHOULD emit the
+`failure_reason` to indicate why resumption was unsuccessful.
+
+Applications SHOULD emit the `early_data_accepted` field to indicate if the
+Server accepted the early data request or `early_data_rejection_reason` to
+indicate the reason for the rejection.
 
 ~~~ cddl
 TLSResumptionOutcome = {
