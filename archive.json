@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-22T00:22:27.112968+00:00",
+  "timestamp": "2026-12-24T00:22:36.586154+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -118,6 +118,69 @@
           "body": "https://github.com/huitema/qlog-tls-extension/issues/1#issuecomment-7058699400\n\n> We do qlog to get a structured log of a networking application.\n\nI think \"application\" here means anything that site on top of TLS, i.e. QUIC, H2, QMUX. If that is correct then I agree that is the correct abstraction for the RFC scope.\n\n> logging the \"interface\" interactions between the H3 or QUIC and TLS 1.3.\n\nYes so you have already listed a bunch of the fields from the interface (SNI, ALPN, alerts...) and yes that makes sense for the RFC scope.\n\n> But the application does not usually have access to the internals of the TLS implementation\n\nSome implementations like [s2n-quic](https://github.com/aws/s2n-quic/blob/main/quic/s2n-quic-core/events/connection.rs#L24-L33) expose TLS internal state. I think this kind of details (e.g. PQ was used) is extremely valuable to a production system.\n\nWhat are your thoughts on making some of these optional? I can see that being a slippery slope, because what do you include vs omit? So I am kind of convincing myself that we should not include these TLS internal details but individual implementations should be free to include whatever they want.",
           "createdAt": "2026-11-26T09:29:46Z",
           "updatedAt": "2026-11-26T09:29:46Z"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "I_kwDOVzih588AAAABq3e2zg",
+      "title": "Should we differentiate logging at the client and at the server?",
+      "url": "https://github.com/huitema/qlog-tls-extension/issues/10",
+      "state": "OPEN",
+      "author": "huitema",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "We have defined several events so far:\n\n| Name value                            | Importance |  Definition |\n|:--------------------------------------|:-----------| :------------|\n| tls:initiated                | Core       | {{tls-initiated}} |\n| tls:accepted                 | Core       | {{tls-accepted}} |\n| tls:resumption               | Base       | {{tls-resumption}} |\n| tls:alpn_information         | Core       | {{tls-alpninformation}} |\n| tls:session_ticket           | Core       | {{tls-session_ticket}} |\n{: #tls-events title=\"TLS Events\"}\n\nIf we think of the message flow, we would have different log events at client and server:\n\n| message    |  Log at client | Log at server |\n|:------------|:---------------|:---------------|\n| Client sends 1st flight, including client Hello | tls:initiated | |\n| Server receives client's 1st flight, including client Hello | | tls:initiated |\n| ... |||\n| server sends server finished |||\n| client verifies server finished, sends client finished | tls:accepted | |\n| server receives client finished, accepts it | | tls:accepted ||\n\nI wonder whether we should distinguish the 2 TLS \"initiated\" and \"accepted\" messages. For example:\n\n1. The server may want to log that it has sent its own \"finished\" message before it receives the client's message. It cannot really use \"accepted\" for that.\n2. The client may want to log that it has received `tls:accepted` from the client before sending its own `accepted` message.\n\nShould we encode these as different event types? ",
+      "createdAt": "2026-12-22T01:41:34Z",
+      "updatedAt": "2026-12-22T01:41:34Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 11,
+      "id": "I_kwDOVzih588AAAABq3vLMw",
+      "title": "How do we identify tickets?",
+      "url": "https://github.com/huitema/qlog-tls-extension/issues/11",
+      "state": "OPEN",
+      "author": "huitema",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "The session ticket Identifier is present in the Session Resumption events and in the New Session Ticket event. It would be helpful to use the ID and match the ticket used in resumption and the new ticket event that happened in a previous session.\n\nThe closest thing in the Quic Events specification is the retry or resumption token. It is defined as:\n\n```\n## Token\n\n~~~ cddl\nToken = {\n    ? type: $TokenType\n    ? details: {\n        * identifier => any\n    }\n    ? raw: RawInfo\n\n    * $$quic-token-extension\n}\n\n$TokenType /= \"retry\" /\n              \"new_token\"\n~~~\n{: title=\"Token definition\"}\n```\n\nIt is defined as a data type, not an event type. The data type is then used in the NewTokenFrame and in the packet header type for the QUIC Initial and Retry packets. It would make sense to adopt the same structure for the New Ticket event and for the resumption events.",
+      "createdAt": "2026-12-22T01:57:01Z",
+      "updatedAt": "2026-12-22T01:57:26Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 13,
+      "id": "I_kwDOVzih588AAAABq6zf2A",
+      "title": "Should Session Resumption be a separate event or fields on existing events?",
+      "url": "https://github.com/huitema/qlog-tls-extension/issues/13",
+      "state": "OPEN",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Should be have a separate event for Resumption or should they be fields on  `Initiated` and `Accepted` events?\n\n\n\nA separate event seem simpler for capturing the final result of resumption for two reasons:\n\n- Self contained: A TLS connection might not succeed, which mean the Accepted event is not guaranteed to be emitted. Which means we potentially miss resumption_failure_reason and early_data_accepted.\n- Avoid storing state: emitting as part of Accepted implies that we need to store the resumption related info till we emit the Accepted event. A separate event lets a connection emit immediately and stay stateless.\n\nSo `SessionResumptionOutcome` should be a separate event and I am leaning towards `SessionResumptionOffered` as a separate event also.\n\n```\nInitiated / SessionResumptionOffered { <--- part of Initiated or a separate event?\n    ; session resumption\n    ? session_ticket_offered:\n    ? session_ticket_hash: [hexstring]   <--- can be multiple (ticket_ttl and other info need to be per ticket)\n\n    ; 0-RTT\n    ? session_ticket_supports_zero_rtt: bool\n    ? early_data_requested: bool\n}\n\nSessionResumptionOutcome {\n    ; session resumption\n    ? resumption_status: \"resumed\" / \"rejected\"\n    ? accepted_session_ticket_hash: hexstring\n\n    ; 0-RTT\n    ? early_data_accepted: bool\n\n    ? resumption_failure_reason: text\n}\n```\n\nhttps://github.com/huitema/qlog-tls-extension/pull/7 proposed the initial design.",
+      "createdAt": "2026-12-22T05:11:01Z",
+      "updatedAt": "2026-12-23T21:11:35Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@huitema's comment from https://github.com/huitema/qlog-tls-extension/pull/7#discussion_r5010052479:\n\nI get the point about separate events. There is some amount of that in the qlog/quic spec as well: some events can be deduced from traces of packets, but the traces are not always present, so they are defined as separate events. I think there are examples of text to that effect. For example:\n\n```\n## marked_for_retransmit {#quic-markedforretransmit}\n\nThe `marked_for_retransmit` event indicates which data was marked for\nretransmission after packet loss was detected. It has Extra importance level.\n...\n\nAn implementation that retransmits the frames of a lost packet unchanged can\nlog them here, or skip this event and use the frames in the `packet_lost` event\ninstead. \n```\n\nI think you are considering something similar.\n",
+          "createdAt": "2026-12-22T05:12:00Z",
+          "updatedAt": "2026-12-22T05:12:00Z"
+        },
+        {
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "body": "I just entered a PR with a proposal for a \"Ticket\" type, with an arbitrary ID and properties. The point is to have the same ticket data type in the resumption offered and TLS ticket events. The ticket properties would all be optional, one of the properties being the \"max data early size\" parameter. That parameter is encoded as a ticket extension that both the client and server can read. It is the main ticket extension used by QUIC, and I think that it can replace the `session_ticket_supports_zero_rtt` and `early_data_requested` in the `SessionResumptionOffered` event.\n\nI think that the `accepted_session_ticket_hash: hexstring` in your proposal should be restated as `accepted_session_ticket: Ticket`. The \"early data accepted\" property should remain. It is useful if the node cannot log the ticket, or if the ticket would allow 0RTT but the server denies that.",
+          "createdAt": "2026-12-22T19:59:11Z",
+          "updatedAt": "2026-12-22T19:59:11Z"
         }
       ]
     }
@@ -505,7 +568,7 @@
       "labels": [],
       "body": "This adds an event for resumption and 0-rtt.",
       "createdAt": "2026-12-16T08:39:31Z",
-      "updatedAt": "2026-12-22T00:02:31Z",
+      "updatedAt": "2026-12-22T00:45:04Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "2ebc2eda919bfec288225822beb8325a09a59140",
@@ -610,6 +673,26 @@
               "body": "I tried writing resumption as fields in Accepted but keep coming back to a separate event. @huitema thoughts?\r\n\r\nA separate event seem simpler for capturing the final result of resumption for two reasons:\r\n- Self contained: A TLS connection might not succeed, which mean the `Accepted` event is not guaranteed to be emitted. Which means we potentially miss `resumption_failure_reason` and `early_data_accepted`.\r\n- Avoid storing state: emitting as part of `Accepted` implies that we need to store the resumption related info till we emit the Accepted event. A separate event lets a connection emit immediately and stay stateless.\r\n\r\nSo `SessionResumptionOutcome` should be a separate event and I am leaning towards `SessionResumptionOffered` as a separate event also.\r\n\r\n```\r\nInitiated / SessionResumptionOffered { <--- part of Initiated or a separate event?\r\n    ; session resumption\r\n    ? session_ticket_offered:\r\n    ? session_ticket_hash: [hexstring]   <--- can be multiple (ticket_ttl and other info need to be per ticket)\r\n\r\n    ; 0-RTT\r\n    ? session_ticket_supports_zero_rtt: bool\r\n    ? early_data_requested: bool\r\n}\r\n\r\nSessionResumptionOutcome {\r\n    ; session resumption\r\n    ? resumption_status: \"resumed\" / \"rejected\"\r\n    ? accepted_session_ticket_hash: hexstring\r\n\r\n    ; 0-RTT\r\n    ? early_data_accepted: bool\r\n\r\n    ? resumption_failure_reason: text\r\n}\r\n```\r\n",
               "createdAt": "2026-12-22T00:02:31Z",
               "updatedAt": "2026-12-22T00:09:30Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABgIQuSg",
+          "commit": {
+            "abbreviatedOid": "5b4e882"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-22T00:45:04Z",
+          "updatedAt": "2026-12-22T00:45:04Z",
+          "comments": [
+            {
+              "originalPosition": 72,
+              "body": "I get the point about separate events. There is some amount of that in the qlog/quic spec as well: some events can be deduced from traces of packets, but the traces are not always present, so they are defined as separate events. I think there are examples of text to that effect. For example:\r\n\r\n```\r\n## marked_for_retransmit {#quic-markedforretransmit}\r\n\r\nThe `marked_for_retransmit` event indicates which data was marked for\r\nretransmission after packet loss was detected. It has Extra importance level.\r\n...\r\n\r\nAn implementation that retransmits the frames of a lost packet unchanged can\r\nlog them here, or skip this event and use the frames in the `packet_lost` event\r\ninstead. \r\n```\r\n\r\nI think you are considering something similar.",
+              "createdAt": "2026-12-22T00:45:04Z",
+              "updatedAt": "2026-12-22T00:45:04Z"
             }
           ]
         }
@@ -776,6 +859,113 @@
           "createdAt": "2026-12-21T19:12:38Z",
           "updatedAt": "2026-12-21T19:12:38Z",
           "comments": []
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "PR_kwDOVzih588AAAABY5J1Hw",
+      "title": "Define ticket data types as example",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/12",
+      "state": "MERGED",
+      "author": "huitema",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Add a definition of the ticket type, inspired by the QUIC Events Token type.\nUse that definition for two events, Resumption and New Ticket.",
+      "createdAt": "2026-12-22T02:11:33Z",
+      "updatedAt": "2026-12-22T21:49:53Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "b9d6b61539e32599dd8b34140c192bff1d1b8d34",
+      "headRepository": "huitema/qlog-tls-extension",
+      "headRefName": "new-data-types",
+      "headRefOid": "448a2958b1adb1fa16c1af7a31fe42952685d848",
+      "closedAt": "2026-12-22T21:49:53Z",
+      "mergedAt": "2026-12-22T21:49:53Z",
+      "mergedBy": "toidiu",
+      "mergeCommit": {
+        "oid": "e7f2163e40f7edf968fd7d11a2018c35603db228"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABgZcijA",
+          "commit": {
+            "abbreviatedOid": "448a295"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-22T21:49:44Z",
+          "updatedAt": "2026-12-22T21:49:44Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "id": "PR_kwDOVzih588AAAABZl7OkQ",
+      "title": "Split Resumption events into two",
+      "url": "https://github.com/huitema/qlog-tls-extension/pull/14",
+      "state": "OPEN",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes https://github.com/huitema/qlog-tls-extension/issues/13\n\nThis splits the resumption event into two, cleans up the text and uses the Ticket event (shared by NST) to represent states",
+      "createdAt": "2026-12-23T21:11:33Z",
+      "updatedAt": "2026-12-23T22:28:21Z",
+      "baseRepository": "huitema/qlog-tls-extension",
+      "baseRefName": "main",
+      "baseRefOid": "e7f2163e40f7edf968fd7d11a2018c35603db228",
+      "headRepository": "toidiu/qlog-tls-extension",
+      "headRefName": "ak-resumptionRevise",
+      "headRefOid": "4a10083953cc14e9ae96195521a4870443e5279b",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVzih588AAAABgrKt8w",
+          "commit": {
+            "abbreviatedOid": "4a10083"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "Looks good, but a few nits, see below.",
+          "createdAt": "2026-12-23T22:13:15Z",
+          "updatedAt": "2026-12-23T22:28:21Z",
+          "comments": [
+            {
+              "originalPosition": 83,
+              "body": "What if they do use resumption, and there is no available ticket? Do they still need to log the event?",
+              "createdAt": "2026-12-23T22:13:15Z",
+              "updatedAt": "2026-12-23T22:28:21Z"
+            },
+            {
+              "originalPosition": 101,
+              "body": "Should that not be [ * Ticket] or maybe [ + Ticket ] ?",
+              "createdAt": "2026-12-23T22:14:09Z",
+              "updatedAt": "2026-12-23T22:42:35Z"
+            },
+            {
+              "originalPosition": 107,
+              "body": "We don't know that at the moment when session is resumed. The decision happens later, the conjunction of having a ticket that allows 0RTT, having data available, and not having a client policy that prevents 0RTT. If the client does sent 0RTT packets, these will be logged, so I am not sure that we need special logic in here to try guess whether the client will send 0RTT.",
+              "createdAt": "2026-12-23T22:26:19Z",
+              "updatedAt": "2026-12-23T22:28:21Z"
+            },
+            {
+              "originalPosition": 122,
+              "body": "Same remark as for \"offered\". Do application need to log \"outcome\" if there was no ticket offered?",
+              "createdAt": "2026-12-23T22:27:52Z",
+              "updatedAt": "2026-12-23T22:28:21Z"
+            }
+          ]
         }
       ]
     }
