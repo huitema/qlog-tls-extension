@@ -245,17 +245,12 @@ Client requested session resumption. Applications SHOULD NOT emit the event
 if no session-ticket was offered.
 
 The `max_early_data_size` field in `Ticket` indicates if the session ticket
-supports 0-RTT resumption. Applications SHOULD emit `early_data_requested` to
-indicate if the Client requested early data.
+supports 0-RTT resumption.
 
 ~~~ cddl
 TLSResumptionOffered = {
     ; The list of tickets the client offered.
     ? tickets: [+ Ticket]
-
-    ; The Client makes an early data request assuming
-    ; the 0-RTT handshake would succeed.
-    ? early_data_requested: bool
 
     * $$tls-resumption-offered-extension
 }
