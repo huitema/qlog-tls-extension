@@ -253,7 +253,7 @@ TLSResumptionOffered = {
     ? ticket_offered: bool
 
     ; The list of tickets the client offered.
-    ? tickets: [Ticket]
+    ? tickets: [+ Ticket]
 
     ; The Client makes an early data request assuming
     ; the 0-RTT handshake would succeed.
