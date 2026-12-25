@@ -105,7 +105,8 @@ this specification.
 |:--------------------------------------|:-----------| :------------|
 | tls:initiated                | Core       | {{tls-initiated}} |
 | tls:accepted                 | Core       | {{tls-accepted}} |
-| tls:resumption               | Base       | {{tls-resumption}} |
+| tls:resumption_offered       | Base       | {{tls-resumption-offered}} |
+| tls:resumption_outcome       | Base       | {{tls-resumption-outcome}} |
 | tls:alpn_information         | Core       | {{tls-alpninformation}} |
 | tls:session_ticket           | Core       | {{tls-session_ticket}} |
 {: #tls-events title="TLS Events"}
@@ -119,7 +120,8 @@ described in {{Section 8.2 of I-D.ietf-quic-qlog-main-schema}}.
 ~~~ cddl
 TLSEventData = TLSInitiated /
                TLSAccepted /
-               TLSResumption /
+               TLSResumptionOffered /
+               TLSResumptionOutcome /
                TLSALPNInformation /
                TLSSESSIONTICKETInformation
 
@@ -218,81 +220,78 @@ TLSAccepted = {
 
 ## resumption {#tls-resumption}
 
-TLS is a collection of 3 sub-protocols: Handshake, Record, and Alert. The goal of the Handshake protocol
-is to establish encryption keys so that the Record protocol can send and receive encrypted data. Therefore,
-from the perspective of the Application, the Handshake is pure overhead. TLS 1.2 takes a minimum of 2-RTTs
-to complete the Handshake, while a TLS 1.3 handshake can complete in 1-RTT.
+Session Resumption is a performance optimization which allows secrets and trust
+established in a previous connection to bootstrap future connections. A Server
+willing to support Session Resumption first sends a session-ticket
+(session-ticket or session ID for TLS 1.2) to the Client. The Client can then
+present the session-ticket in a future connection to take advantage of an
+abbreviated Handshake. The abbreviated Handshake allows peers to save expensive
+CPU costs and save 1-RTT for TLS 1.2 connections.
 
-Session Resumption is a performance optimization which allows secrets and trust established in a previous
-connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a
-session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket
-in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers
-to save 1-RTT for TLS 1.2 and expensive CPU costs. The `resumption` event has Base importance level
-and Applications SHOULD emit it.
+0-RTT is an additional optimization in TLS 1.3 that allows Clients to request
+data before completing the Handshake. A Server typically opts-in to 0-RTT
+support by issuing 0-RTT enabled session-tickets to the Client. A Client can
+then present the ticket along with an early-data request during its very first
+payload. A Server can accept the request and serve a response immediately.
 
-Session Resumption is an optional TLS feature and Applications SHOULD emit the `resumption_status`
-field to indicate if a session-ticket was offered by the Client and if resumption was successful.
-Applications SHOULD emit the `failure_reason` to communicate why a ticket was rejected.
+### resumption_offered {#tls-resumption-offered}
 
-Each session-ticket carries a lifetime for which it is valid.
-Since expired session-tickets can be a reason for a rejected resumption,
-the `ticket_ttl` field captures the time left on a session-ticket in seconds.
-A positive number indicates that the ticket is still
-valid while a negative number indicates how long ago the ticket expired.
-Endpoints omit the field when they cannot read the ticket.
-Applications SHOULD emit the `ticket_ttl` field.
+The `resumption_offered` event has Base importance level and Applications SHOULD
+emit the event.
 
-0-RTT is an optimization in TLS 1.3 that allows Clients to request data
-before completing the Handshake. A Server typically opts-in
-to 0-RTT support by issuing 0-RTT enabled session-tickets to the Client.
-A Client can then present the ticket along with an early-data
-request during its very first payload. A Server can then respond to the
-early-data request immediately, thus achieving a 0-RTT delay
-in data transfer. A Server can also change its mind and reject the 0-RTT request.
-Applications SHOULD emit the `zero_rtt_status` field to indicate the status of 0-RTT.
+Session Resumption is an optional TLS feature and Applications SHOULD emit the
+`tickets` fields to indicate which tickets the Client offered and that the
+Client requested session resumption. Applications SHOULD NOT emit the event
+if no session-ticket was offered.
+
+The `max_early_data_size` field in `Ticket` indicates if the session ticket
+supports 0-RTT resumption.
 
 ~~~ cddl
-TLSResumption = {
-    ?resumption_status: ResumptionStatus
+TLSResumptionOffered = {
+    ; The list of tickets the client offered.
+    ? tickets: [+ Ticket]
 
-    // The reason for the `rejected` status. Free text covers
-    // reasons not listed in ResumptionFailureReason.
-    ?failure_reason: ResumptionFailureReason / text
-
-    // Ticket information
-    ?ticket: Ticket
-
-    // Seconds until the ticket expires, as computed by the logging endpoint.
-    // A negative number means the ticket expired that many seconds ago.
-    ?ticket_ttl: int
-
-    // session-ticket supports 0-rtt/early resumption
-    ?zero_rtt_status: ZeroRttStatus
-
-    * $$tls-resumption-extension
+    * $$tls-resumption-offered-extension
 }
-
-// not_offered: Client did NOT offer a session-ticket
-// resumed: Client offered a session-ticket and session was resumed
-// rejected: Client offered a session-ticket and session was NOT resumed
-ResumptionStatus = "not_offered" / "resumed" / "rejected"
-
-// expired: the ticket lifetime had elapsed
-// unknown_ticket: the server could not decrypt or find the ticket
-// cipher_mismatch: the ticket cipher suite was not offered or not acceptable
-// alpn_mismatch: the ALPN differs from the original connection
-// sni_mismatch: the server name differs from the original connection
-// policy: the server declined resumption for a local reason
-ResumptionFailureReason = "expired" / "unknown_ticket" / "cipher_mismatch" /
-    "alpn_mismatch" / "sni_mismatch" / "policy"
-
-// not_supported: session-ticket does NOT allow early data
-// not_offered: session-ticket allows early data but Client sent none
-// accepted: Client sent early data and Server accepted it
-// rejected: Client sent early data and Server rejected it
-ZeroRttStatus = "not_supported" / "not_offered" / "accepted" / "rejected"
 ~~~
-{: #tls-resumption-def title="TLSResumption definition"}
+{: #tls-resumption-offered-def title="TLSResumptionOffered definition"}
+
+### resumption_outcome {#tls-resumption-outcome}
+
+The `resumption_outcome` event has Base importance level and Applications SHOULD
+emit the event to capture the outcome of a resumption request. Applications
+SHOULD NOT emit the event if no session-ticket was offered.
+
+Applications SHOULD emit the `resumed` and `accepted_ticket` fields to indicate
+if the session resumption was successful. Applications SHOULD emit the
+`failure_reason` to indicate why resumption was unsuccessful.
+
+Applications SHOULD emit the `early_data_accepted` field to indicate if the
+Server accepted the early data request or `early_data_rejection_reason` to
+indicate the reason for the rejection.
+
+~~~ cddl
+TLSResumptionOutcome = {
+    ; A session-ticket was used to resume this session.
+    ? resumed: bool
+
+    ; The session-ticket that was used to resume this session.
+    ? accepted_ticket: Ticket
+
+    ; The reason resumption failed.
+    ? failure_reason: text
+
+    ; The TLS Server accepted the Client's early data request.
+    ? early_data_accepted: bool
+
+    ; The reason the TLS Server rejected the early data request.
+    ? early_data_rejection_reason: text
+
+    * $$tls-resumption-outcome-extension
+}
+~~~
+{: #tls-resumption-outcome-def title="TLSResumptionOutcome definition"}
 
 ## alpn_information {#tls-alpninformation}
 
