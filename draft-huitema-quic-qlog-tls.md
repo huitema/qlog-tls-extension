@@ -265,7 +265,8 @@ TLSResumptionOffered = {
 ### resumption_outcome {#tls-resumption-outcome}
 
 The `resumption_outcome` event has Base importance level and Applications SHOULD
-emit the event.
+emit the event to capture the outcome of a resumption request. Applications
+SHOULD NOT emit the event if no session-ticket was offered.
 
 Applications SHOULD emit the `resumed` and `accepted_ticket` fields to indicate
 if the session resumption was successful. Applications SHOULD emit the
