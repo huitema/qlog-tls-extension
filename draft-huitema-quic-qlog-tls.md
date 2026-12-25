@@ -240,8 +240,9 @@ The `resumption_offered` event has Base importance level and Applications SHOULD
 emit the event.
 
 Session Resumption is an optional TLS feature and Applications SHOULD emit the
-`ticket_offered` and `tickets` fields to indicate which tickets the Client
-offered.
+`tickets` fields to indicate which tickets the Client offered and that the
+Client requested session resumption. Applications SHOULD NOT emit the event
+if no session-ticket was offered.
 
 The `max_early_data_size` field in `Ticket` indicates if the session ticket
 supports 0-RTT resumption. Applications SHOULD emit `early_data_requested` to
@@ -249,9 +250,6 @@ indicate if the Client requested early data.
 
 ~~~ cddl
 TLSResumptionOffered = {
-    ; Client offered a session-ticket.
-    ? ticket_offered: bool
-
     ; The list of tickets the client offered.
     ? tickets: [+ Ticket]
 
