@@ -1051,7 +1051,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Huitema &amp; Kothari</td>
-<td class="center">Expires 25 June 2027</td>
+<td class="center">Expires 28 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1064,12 +1064,12 @@ svg {
 <dd class="internet-draft">draft-huitema-quic-qlog-tls-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-22" class="published">22 December 2026</time>
+<time datetime="2026-12-25" class="published">25 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-28">28 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1124,7 +1124,7 @@ relevant events and proposes logging extensions.<a href="#section-abstract-1" cl
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 28 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1181,6 +1181,14 @@ relevant events and proposes logging extensions.<a href="#section-abstract-1" cl
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
                 <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-resumption" class="internal xref">resumption</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3.2.1">
+                    <p id="section-toc.1-1.5.2.3.2.1.1"><a href="#section-5.3.1" class="auto internal xref">5.3.1</a>.  <a href="#name-resumption_offered" class="internal xref">resumption_offered</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3.2.2">
+                    <p id="section-toc.1-1.5.2.3.2.2.1"><a href="#section-5.3.2" class="auto internal xref">5.3.2</a>.  <a href="#name-resumption_outcome" class="internal xref">resumption_outcome</a></p>
+</li>
+                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
                 <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-alpn_information" class="internal xref">alpn_information</a></p>
@@ -1322,10 +1330,17 @@ this specification.<a href="#section-4-2" class="pilcrow">¶</a></p>
 </td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">tls:resumption</td>
+            <td class="text-left" rowspan="1" colspan="1">tls:resumption_offered</td>
             <td class="text-left" rowspan="1" colspan="1">Base</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <a href="#tls-resumption" class="auto internal xref">Section 5.3</a>
+              <a href="#tls-resumption-offered" class="auto internal xref">Section 5.3.1</a>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">tls:resumption_outcome</td>
+            <td class="text-left" rowspan="1" colspan="1">Base</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <a href="#tls-resumption-outcome" class="auto internal xref">Section 5.3.2</a>
 </td>
           </tr>
           <tr>
@@ -1356,7 +1371,8 @@ described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-qui
 <pre>
 TLSEventData = TLSInitiated /
                TLSAccepted /
-               TLSResumption /
+               TLSResumptionOffered /
+               TLSResumptionOutcome /
                TLSALPNInformation /
                TLSSESSIONTICKETInformation
 
@@ -1479,82 +1495,92 @@ TLSAccepted = {
         <h3 id="name-resumption">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-resumption" class="section-name selfRef">resumption</a>
         </h3>
-<p id="section-5.3-1">TLS is a collection of 3 sub-protocols: Handshake, Record, and Alert. The goal of the Handshake protocol
-is to establish encryption keys so that the Record protocol can send and receive encrypted data. Therefore,
-from the perspective of the Application, the Handshake is pure overhead. TLS 1.2 takes a minimum of 2-RTTs
-to complete the Handshake, while a TLS 1.3 handshake can complete in 1-RTT.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">Session Resumption is a performance optimization which allows secrets and trust established in a previous
-connection to bootstrap future connections. A Server willing to support Session Resumption, first sends a
-session-ticket (or session ID for TLS 1.2) to the Client. The Client can then present the session-ticket
-in a future connection to take advantage of an abbreviated Handshake. The abbreviated Handshake allows peers
-to save 1-RTT for TLS 1.2 and expensive CPU costs. The <code>resumption</code> event has Base importance level
-and Applications <span class="bcp14">SHOULD</span> emit it.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
-<p id="section-5.3-3">Session Resumption is an optional TLS feature and Applications <span class="bcp14">SHOULD</span> emit the <code>resumption_status</code>
-field to indicate if a session-ticket was offered by the Client and if resumption was successful.
-Applications <span class="bcp14">SHOULD</span> emit the <code>failure_reason</code> to communicate why a ticket was rejected.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
-<p id="section-5.3-4">Each session-ticket carries a lifetime for which it is valid.
-Since expired session-tickets can be a reason for a rejected resumption,
-the <code>ticket_ttl</code> field captures the time left on a session-ticket in seconds.
-A positive number indicates that the ticket is still
-valid while a negative number indicates how long ago the ticket expired.
-Endpoints omit the field when they cannot read the ticket.
-Applications <span class="bcp14">SHOULD</span> emit the <code>ticket_ttl</code> field.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
-<p id="section-5.3-5">0-RTT is an optimization in TLS 1.3 that allows Clients to request data
-before completing the Handshake. A Server typically opts-in
-to 0-RTT support by issuing 0-RTT enabled session-tickets to the Client.
-A Client can then present the ticket along with an early-data
-request during its very first payload. A Server can then respond to the
-early-data request immediately, thus achieving a 0-RTT delay
-in data transfer. A Server can also change its mind and reject the 0-RTT request.
-Applications <span class="bcp14">SHOULD</span> emit the <code>zero_rtt_status</code> field to indicate the status of 0-RTT.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
-<span id="name-tlsresumption-definition"></span><div id="tls-resumption-def">
+<p id="section-5.3-1">Session Resumption is a performance optimization which allows secrets and trust
+established in a previous connection to bootstrap future connections. A Server
+willing to support Session Resumption first sends a session-ticket
+(session-ticket or session ID for TLS 1.2) to the Client. The Client can then
+present the session-ticket in a future connection to take advantage of an
+abbreviated Handshake. The abbreviated Handshake allows peers to save expensive
+CPU costs and save 1-RTT for TLS 1.2 connections.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">0-RTT is an additional optimization in TLS 1.3 that allows Clients to request
+data before completing the Handshake. A Server typically opts-in to 0-RTT
+support by issuing 0-RTT enabled session-tickets to the Client. A Client can
+then present the ticket along with an early-data request during its very first
+payload. A Server can accept the request and serve a response immediately.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<div id="tls-resumption-offered">
+<section id="section-5.3.1">
+          <h4 id="name-resumption_offered">
+<a href="#section-5.3.1" class="section-number selfRef">5.3.1. </a><a href="#name-resumption_offered" class="section-name selfRef">resumption_offered</a>
+          </h4>
+<p id="section-5.3.1-1">The <code>resumption_offered</code> event has Base importance level and Applications <span class="bcp14">SHOULD</span>
+emit the event.<a href="#section-5.3.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.3.1-2">Session Resumption is an optional TLS feature and Applications <span class="bcp14">SHOULD</span> emit the
+<code>tickets</code> fields to indicate which tickets the Client offered and that the
+Client requested session resumption. Applications <span class="bcp14">SHOULD NOT</span> emit the event
+if no session-ticket was offered.<a href="#section-5.3.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.3.1-3">The <code>max_early_data_size</code> field in <code>Ticket</code> indicates if the session ticket
+supports 0-RTT resumption.<a href="#section-5.3.1-3" class="pilcrow">¶</a></p>
+<span id="name-tlsresumptionoffered-defini"></span><div id="tls-resumption-offered-def">
 <figure id="figure-4">
-          <div class="lang-cddl sourcecode" id="section-5.3-6.1">
+            <div class="lang-cddl sourcecode" id="section-5.3.1-4.1">
 <pre>
-TLSResumption = {
-    ?resumption_status: ResumptionStatus
+TLSResumptionOffered = {
+    ; The list of tickets the client offered.
+    ? tickets: [+ Ticket]
 
-    // The reason for the `rejected` status. Free text covers
-    // reasons not listed in ResumptionFailureReason.
-    ?failure_reason: ResumptionFailureReason / text
-
-    // Ticket information
-    ?ticket: Ticket
-
-    // Seconds until the ticket expires, as computed by the logging endpoint.
-    // A negative number means the ticket expired that many seconds ago.
-    ?ticket_ttl: int
-
-    // session-ticket supports 0-rtt/early resumption
-    ?zero_rtt_status: ZeroRttStatus
-
-    * $$tls-resumption-extension
+    * $$tls-resumption-offered-extension
 }
-
-// not_offered: Client did NOT offer a session-ticket
-// resumed: Client offered a session-ticket and session was resumed
-// rejected: Client offered a session-ticket and session was NOT resumed
-ResumptionStatus = "not_offered" / "resumed" / "rejected"
-
-// expired: the ticket lifetime had elapsed
-// unknown_ticket: the server could not decrypt or find the ticket
-// cipher_mismatch: the ticket cipher suite was not offered or not acceptable
-// alpn_mismatch: the ALPN differs from the original connection
-// sni_mismatch: the server name differs from the original connection
-// policy: the server declined resumption for a local reason
-ResumptionFailureReason = "expired" / "unknown_ticket" / "cipher_mismatch" /
-    "alpn_mismatch" / "sni_mismatch" / "policy"
-
-// not_supported: session-ticket does NOT allow early data
-// not_offered: session-ticket allows early data but Client sent none
-// accepted: Client sent early data and Server accepted it
-// rejected: Client sent early data and Server rejected it
-ZeroRttStatus = "not_supported" / "not_offered" / "accepted" / "rejected"
 </pre>
 </div>
 <figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
-<a href="#name-tlsresumption-definition" class="selfRef">TLSResumption definition</a>
-          </figcaption></figure>
+<a href="#name-tlsresumptionoffered-defini" class="selfRef">TLSResumptionOffered definition</a>
+            </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="tls-resumption-outcome">
+<section id="section-5.3.2">
+          <h4 id="name-resumption_outcome">
+<a href="#section-5.3.2" class="section-number selfRef">5.3.2. </a><a href="#name-resumption_outcome" class="section-name selfRef">resumption_outcome</a>
+          </h4>
+<p id="section-5.3.2-1">The <code>resumption_outcome</code> event has Base importance level and Applications <span class="bcp14">SHOULD</span>
+emit the event to capture the outcome of a resumption request. Applications
+<span class="bcp14">SHOULD NOT</span> emit the event if no session-ticket was offered.<a href="#section-5.3.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.3.2-2">Applications <span class="bcp14">SHOULD</span> emit the <code>resumed</code> and <code>accepted_ticket</code> fields to indicate
+if the session resumption was successful. Applications <span class="bcp14">SHOULD</span> emit the
+<code>failure_reason</code> to indicate why resumption was unsuccessful.<a href="#section-5.3.2-2" class="pilcrow">¶</a></p>
+<p id="section-5.3.2-3">Applications <span class="bcp14">SHOULD</span> emit the <code>early_data_accepted</code> field to indicate if the
+Server accepted the early data request or <code>early_data_rejection_reason</code> to
+indicate the reason for the rejection.<a href="#section-5.3.2-3" class="pilcrow">¶</a></p>
+<span id="name-tlsresumptionoutcome-defini"></span><div id="tls-resumption-outcome-def">
+<figure id="figure-5">
+            <div class="lang-cddl sourcecode" id="section-5.3.2-4.1">
+<pre>
+TLSResumptionOutcome = {
+    ; A session-ticket was used to resume this session.
+    ? resumed: bool
+
+    ; The session-ticket that was used to resume this session.
+    ? accepted_ticket: Ticket
+
+    ; The reason resumption failed.
+    ? failure_reason: text
+
+    ; The TLS Server accepted the Client's early data request.
+    ? early_data_accepted: bool
+
+    ; The reason the TLS Server rejected the early data request.
+    ? early_data_rejection_reason: text
+
+    * $$tls-resumption-outcome-extension
+}
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-tlsresumptionoutcome-defini" class="selfRef">TLSResumptionOutcome definition</a>
+            </figcaption></figure>
+</div>
+</section>
 </div>
 </section>
 </div>
@@ -1574,7 +1600,7 @@ connection is closed.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
 and <code>string_value</code> holds the identifier as text. Implementations <span class="bcp14">SHOULD</span> log at
 least one form and <span class="bcp14">MAY</span> log both.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <span id="name-tlsalpninformation-definiti"></span><div id="tls-alpninformation-def">
-<figure id="figure-5">
+<figure id="figure-6">
           <div class="lang-cddl sourcecode" id="section-5.4-4.1">
 <pre>
 TLSALPNInformation = {
@@ -1586,7 +1612,7 @@ TLSALPNInformation = {
 }
 </pre>
 </div>
-<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
 <a href="#name-tlsalpninformation-definiti" class="selfRef">TLSALPNInformation definition</a>
           </figcaption></figure>
 </div>
@@ -1608,7 +1634,7 @@ or receives a "NewSessionTicket" message.<a href="#section-5.5-1" class="pilcrow
 <p id="section-5.5-3">Tickets include extensions. Endpoints should log the value of the
 EARLYDATAExtension if it is present.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
 <span id="name-tlsalpninformation-definitio"></span><div id="tls-session-ticket-def">
-<figure id="figure-6">
+<figure id="figure-7">
           <div class="lang-cddl sourcecode" id="section-5.5-4.1">
 <pre>
 TLSSESSIONTICKETInformation = {
@@ -1620,7 +1646,7 @@ TLSSESSIONTICKETInformation = {
 
 </pre>
 </div>
-<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
 <a href="#name-tlsalpninformation-definitio" class="selfRef">TLSALPNInformation definition</a>
           </figcaption></figure>
 </div>
