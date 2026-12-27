@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T00:22:36.586154+00:00",
+  "timestamp": "2026-12-27T00:24:42.435140+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -158,15 +158,15 @@
       "id": "I_kwDOVzih588AAAABq6zf2A",
       "title": "Should Session Resumption be a separate event or fields on existing events?",
       "url": "https://github.com/huitema/qlog-tls-extension/issues/13",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "toidiu",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Should be have a separate event for Resumption or should they be fields on  `Initiated` and `Accepted` events?\n\n\n\nA separate event seem simpler for capturing the final result of resumption for two reasons:\n\n- Self contained: A TLS connection might not succeed, which mean the Accepted event is not guaranteed to be emitted. Which means we potentially miss resumption_failure_reason and early_data_accepted.\n- Avoid storing state: emitting as part of Accepted implies that we need to store the resumption related info till we emit the Accepted event. A separate event lets a connection emit immediately and stay stateless.\n\nSo `SessionResumptionOutcome` should be a separate event and I am leaning towards `SessionResumptionOffered` as a separate event also.\n\n```\nInitiated / SessionResumptionOffered { <--- part of Initiated or a separate event?\n    ; session resumption\n    ? session_ticket_offered:\n    ? session_ticket_hash: [hexstring]   <--- can be multiple (ticket_ttl and other info need to be per ticket)\n\n    ; 0-RTT\n    ? session_ticket_supports_zero_rtt: bool\n    ? early_data_requested: bool\n}\n\nSessionResumptionOutcome {\n    ; session resumption\n    ? resumption_status: \"resumed\" / \"rejected\"\n    ? accepted_session_ticket_hash: hexstring\n\n    ; 0-RTT\n    ? early_data_accepted: bool\n\n    ? resumption_failure_reason: text\n}\n```\n\nhttps://github.com/huitema/qlog-tls-extension/pull/7 proposed the initial design.",
       "createdAt": "2026-12-22T05:11:01Z",
-      "updatedAt": "2026-12-23T21:11:35Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-25T03:05:01Z",
+      "closedAt": "2026-12-25T03:05:01Z",
       "comments": [
         {
           "author": "toidiu",
@@ -183,6 +183,22 @@
           "updatedAt": "2026-12-22T19:59:11Z"
         }
       ]
+    },
+    {
+      "number": 15,
+      "id": "I_kwDOVzih588AAAABsLsOJg",
+      "title": "Should resumption_offered event capture `early_data` extension",
+      "url": "https://github.com/huitema/qlog-tls-extension/issues/15",
+      "state": "OPEN",
+      "author": "toidiu",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "> A client that wishes to send 0-RTT packets uses the early_data extension in the ClientHello message of a subsequent handshake; see [Section 4.2.10](https://www.rfc-editor.org/info/rfc8446/#section-4.2.10) of [[TLS13](https://www.rfc-editor.org/info/rfc9001/#TLS13)]. It then sends application data in 0-RTT packets.\n\n-- https://www.rfc-editor.org/info/rfc9001/#section-4.6.1-3\n\n\nPrevious discussion:\n- https://github.com/huitema/qlog-tls-extension/pull/14#discussion_r5039359640\n- https://github.com/huitema/qlog-tls-extension/pull/14#issuecomment-8051656999",
+      "createdAt": "2026-12-25T01:08:23Z",
+      "updatedAt": "2026-12-25T01:08:23Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
@@ -909,25 +925,42 @@
       "id": "PR_kwDOVzih588AAAABZl7OkQ",
       "title": "Split Resumption events into two",
       "url": "https://github.com/huitema/qlog-tls-extension/pull/14",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "toidiu",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Fixes https://github.com/huitema/qlog-tls-extension/issues/13\n\nThis splits the resumption event into two, cleans up the text and uses the Ticket event (shared by NST) to represent states",
       "createdAt": "2026-12-23T21:11:33Z",
-      "updatedAt": "2026-12-23T22:28:21Z",
+      "updatedAt": "2026-12-25T03:05:01Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "e7f2163e40f7edf968fd7d11a2018c35603db228",
       "headRepository": "toidiu/qlog-tls-extension",
       "headRefName": "ak-resumptionRevise",
-      "headRefOid": "4a10083953cc14e9ae96195521a4870443e5279b",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
-      "comments": [],
+      "headRefOid": "14a7741e9f105322f45a8c1c8c0e33def541b3b8",
+      "closedAt": "2026-12-25T03:05:01Z",
+      "mergedAt": "2026-12-25T03:05:00Z",
+      "mergedBy": "huitema",
+      "mergeCommit": {
+        "oid": "1d9a34cc0aa7cfa1fc832bb40d2f0f2c08bcc564"
+      },
+      "comments": [
+        {
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "body": "The ticket syntax includes the early data!-- Christian Huitema\u00a0On Dec 24, 2026, at 1:03\u202fAM, toidiu ***@***.***> wrote:\ufeffRe: [huitema/qlog-tls-extension] Split Resumption events into two (PR ***@***.*** commented on this pull request.In draft-huitema-quic-qlog-tls.md:>  \r\n> -    // session-ticket supports 0-rtt/early resumption\r\n> -    ?zero_rtt_status: ZeroRttStatus\r\n> +    ; The Client makes an early data request assuming\r\n> +    ; the 0-RTT handshake would succeed.\r\n> +    ? early_data_requested: bool\r\n>  \r\nYep you are right. We dont know if the Client will actually send the 0-RTT packet.While investigating this I found the early_data extension in the ClientHello that we might want to capture instead. Essentially an indication that the Client wishes to send a 0-RTT packet.A client that wishes to send 0-RTT packets uses the early_data extension in the ClientHello message of a subsequent handshake; see Section 4.2.10 of [TLS13]. It then sends application data in 0-RTT packets.-- https://www.rfc-editor.org/info/rfc9001/#section-4.6.1-3\u2014Reply to this email directly, view it on GitHub or unsubscribe.You are receiving this email because your review was requested.Triage notifications on the go with GitHub Mobile for iOS or Android.\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0",
+          "createdAt": "2026-12-24T15:34:35Z",
+          "updatedAt": "2026-12-24T15:34:35Z"
+        },
+        {
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "body": "It might be worth merging the rest of this and addressing this as a follow up. https://github.com/huitema/qlog-tls-extension/issues/15\r\n\r\nI removed `early_data_requested` in https://github.com/huitema/qlog-tls-extension/pull/14/commits/14a7741e9f105322f45a8c1c8c0e33def541b3b8\r\n\r\n---\r\n\r\n> The ticket syntax includes the early data!\r\n\r\nThe formatting in the previous comment was off so maybe I am missing something. I dont think `early_data` (https://www.rfc-editor.org/info/rfc9001/#section-4.6.1-3) is there yet.\r\n\r\nI see [max_early_data_size](https://github.com/huitema/qlog-tls-extension/blob/e7f2163e40f7edf968fd7d11a2018c35603db228/draft-huitema-quic-qlog-tls.md?plain=1#L383).\r\n\r\n`early_data` in (https://www.rfc-editor.org/info/rfc9001/#section-4.6.1-3) is sent on the ClientHello and says that the client wants to send some early data (i.e. a 0-RTT packet).",
+          "createdAt": "2026-12-25T01:05:06Z",
+          "updatedAt": "2026-12-25T01:08:37Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOVzih588AAAABgrKt8w",
@@ -966,6 +999,112 @@
               "updatedAt": "2026-12-23T22:28:21Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABgwtzWQ",
+          "commit": {
+            "abbreviatedOid": "4a10083"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T08:38:53Z",
+          "updatedAt": "2026-12-24T08:38:54Z",
+          "comments": [
+            {
+              "originalPosition": 83,
+              "body": "> What if they do use resumption, and there is no available ticket\r\n\r\nIf you want to do resumption you have to send atleast one ticket. \r\n\r\nBut I think this can be simplified even more. The revised version should get rid of `ticket_offered` and it becomes implicit.\r\n\r\n`ticket_offered` = true: emit the event. Client sent at least 1 ticket.\r\n`ticket_offered` = false: dont emit the event. Client did not send a ticket.",
+              "createdAt": "2026-12-24T08:38:54Z",
+              "updatedAt": "2026-12-24T08:38:54Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABgwvS8A",
+          "commit": {
+            "abbreviatedOid": "4a10083"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T08:41:05Z",
+          "updatedAt": "2026-12-24T08:41:05Z",
+          "comments": [
+            {
+              "originalPosition": 101,
+              "body": "Sry I am not precise on the qlog syntax yet.\r\n\r\nThis should be ` [ + Ticket ]`. If we emit the event then we have at least 1 ticket and we SHOULD log it.",
+              "createdAt": "2026-12-24T08:41:05Z",
+              "updatedAt": "2026-12-24T08:41:05Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABgwzqbA",
+          "commit": {
+            "abbreviatedOid": "4a10083"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T08:46:53Z",
+          "updatedAt": "2026-12-24T08:46:53Z",
+          "comments": [
+            {
+              "originalPosition": 122,
+              "body": "I think we add something like:\r\n\r\n\"Applications SHOULD NOT emit this event if the Client did not offer a session-ticket.\"",
+              "createdAt": "2026-12-24T08:46:53Z",
+              "updatedAt": "2026-12-24T08:46:53Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABgxAOFQ",
+          "commit": {
+            "abbreviatedOid": "4a10083"
+          },
+          "author": "toidiu",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T09:03:27Z",
+          "updatedAt": "2026-12-24T09:03:27Z",
+          "comments": [
+            {
+              "originalPosition": 107,
+              "body": "Yep you are right. We dont know if the Client will actually send the 0-RTT packet.\r\n\r\nWhile investigating this I found the `early_data` extension in the ClientHello that we might want to capture instead. Essentially an indication that the Client wishes to send a 0-RTT packet.\r\n\r\n> A client that wishes to send 0-RTT packets uses the early_data extension in the ClientHello message of a subsequent handshake; see [Section 4.2.10](https://www.rfc-editor.org/info/rfc8446/#section-4.2.10) of [[TLS13](https://www.rfc-editor.org/info/rfc9001/#TLS13)]. It then sends application data in 0-RTT packets.\r\n\r\n-- https://www.rfc-editor.org/info/rfc9001/#section-4.6.1-3",
+              "createdAt": "2026-12-24T09:03:27Z",
+              "updatedAt": "2026-12-24T09:03:46Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABg6T-PA",
+          "commit": {
+            "abbreviatedOid": "14a7741"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "Looks good.",
+          "createdAt": "2026-12-25T03:04:32Z",
+          "updatedAt": "2026-12-25T03:04:32Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOVzih588AAAABg6UEgg",
+          "commit": {
+            "abbreviatedOid": "14a7741"
+          },
+          "author": "huitema",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-25T03:04:48Z",
+          "updatedAt": "2026-12-25T03:04:48Z",
+          "comments": []
         }
       ]
     }
