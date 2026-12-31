@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-27T00:24:42.435140+00:00",
+  "timestamp": "2026-12-31T00:22:38.357802+00:00",
   "repo": "huitema/qlog-tls-extension",
   "labels": [
     {
@@ -932,7 +932,7 @@
       "labels": [],
       "body": "Fixes https://github.com/huitema/qlog-tls-extension/issues/13\n\nThis splits the resumption event into two, cleans up the text and uses the Ticket event (shared by NST) to represent states",
       "createdAt": "2026-12-23T21:11:33Z",
-      "updatedAt": "2026-12-25T03:05:01Z",
+      "updatedAt": "2026-12-30T08:27:05Z",
       "baseRepository": "huitema/qlog-tls-extension",
       "baseRefName": "main",
       "baseRefOid": "e7f2163e40f7edf968fd7d11a2018c35603db228",
